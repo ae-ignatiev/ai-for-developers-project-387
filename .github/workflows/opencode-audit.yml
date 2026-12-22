@@ -1,0 +1,57 @@
+name: opencode-audit
+
+# Еженедельный аудит TODO, FIXME и HACK в коде. Работает, только когда в
+# репозитории задан список AGENT_USERS, поэтому в форке без настройки
+# задание пропускается.
+on:
+  schedule:
+    - cron: "17 9 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: opencode-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    if: vars.AGENT_USERS != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.x
+
+      - name: Install OpenCode
+        timeout-minutes: 2
+        # CLI агента это инструмент раннера, а не зависимость приложения,
+        # поэтому он ставится глобально с закреплённой версией, как в уроках.
+        run: npm install --global @opencode/cli@2.5.1 # jactionlint ignore=adhoc-packages
+
+      - name: Run OpenCode
+        timeout-minutes: 7
+        env:
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          OPENCODE_CONFIG_CONTENT: '{"permissions":[{"action":"question","resource":"*","effect":"deny"}]}'
+        run: |
+          opencode run --standalone --auto --archived --model opencode/deepseek-v4.1-flash-free "
+            Review the codebase for TODO, FIXME, and HACK comments.
+            Search existing issues before creating a task for a new finding.
+            Do not repeat an issue or an unchanged comment.
+            Include evidence, a proposed action and a link to this run, $RUN_URL.
+            Do not create branches or PRs. Record the result, including
+            no findings, in one reusable audit-log issue. Do not repeat
+            an unchanged summary. Use gh to search, create and comment on issues.
+          " < /dev/null
