@@ -1,0 +1,35 @@
+# Changelog
+
+## [0.2.2](https://github.com/ae-ignatiev/ai-for-developers-project-386/compare/v0.2.1...v0.2.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* configure Render MCP API key authentication ([#33](https://github.com/ae-ignatiev/ai-for-developers-project-386/issues/33)) ([27d0291](https://github.com/ae-ignatiev/ai-for-developers-project-386/commit/27d02917bcd0087d258fbcfa65fb9af66ce95526))
+
+## [0.2.1](https://github.com/ae-ignatiev/ai-for-developers-project-386/compare/v0.2.0...v0.2.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* make the Docker image deployable on Render ([#29](https://github.com/ae-ignatiev/ai-for-developers-project-386/issues/29)) ([#30](https://github.com/ae-ignatiev/ai-for-developers-project-386/issues/30)) ([3d7a7ff](https://github.com/ae-ignatiev/ai-for-developers-project-386/commit/3d7a7ff4ee6211ba689c294e0f89f65855d2146c))
+
+## [0.2.0](https://github.com/ae-ignatiev/ai-for-developers-project-386/compare/v0.1.0...v0.2.0) (2026-12-20)
+
+
+### Features
+
+* add invitation-based meeting booking ([c7cd669](https://github.com/ae-ignatiev/ai-for-developers-project-386/commit/c7cd66940e2bae560036178213c0a126c449b136))
+
+## 0.1.0 (2026-12-20)
+
+
+### Features
+
+* add Wisher landing page ([81514b6](https://github.com/ae-ignatiev/ai-for-developers-project-386/commit/81514b66f415e000e1c5f8f67b670a4c9ed64bc0))
+* bootstrap Go and React application with mise quality gates ([d11ff7a](https://github.com/ae-ignatiev/ai-for-developers-project-386/commit/d11ff7a20da8fa529e46f4a1427ab06e8f51329d))
+
+
+### Bug Fixes
+
+* surface opencode review failure reason in CI log ([09f77af](https://github.com/ae-ignatiev/ai-for-developers-project-386/commit/09f77aff2d561cc9dd52f36f9531eea468c2b014))

@@ -1,0 +1,51 @@
+min_version = "2026.12.7"
+
+[tools]
+hk = "2.16.0"
+betterleaks = "1.10.1"
+jactionlint = "2.7.1"
+shellcheck = "0.12.0"
+rumdl = "0.4.2"
+"github:agent-sh/agnix" = "0.66.1"
+go = "1.27.5"
+node = "26.15.0"
+golangci-lint = "2.16.0"
+"go:golang.org/x/vuln/cmd/govulncheck" = "1.11.0"
+vacuum = "0.43.0"
+hadolint = "2.16.1"
+osv-scanner = "2.7.1"
+
+[env]
+_.path = ["{{config_root}}/node_modules/.bin"]
+
+[tasks.setup]
+description = "Install locked npm dependencies and repository-local Git hooks"
+run = ["npm ci --ignore-scripts", "hk install --mise"]
+
+[tasks.generate]
+description = "Generate OpenAPI and frontend types from TypeSpec"
+run = ["npm run generate"]
+
+[tasks.build]
+description = "Generate the contract, embed the frontend, and compile Go"
+run = [
+  "npm run generate",
+  "npm run build",
+  "go build -trimpath -o build/registratura ./cmd/registratura",
+]
+
+[tasks.start]
+description = "Run the built application (PORT defaults to 8080)"
+run = "./build/registratura"
+
+[tasks.dev]
+description = "Run the Go API and Vite development server"
+run = "bash scripts/dev.sh"
+
+[tasks.docker-build]
+description = "Build the production image with the pinned Go and Node versions"
+run = "bash scripts/docker-build.sh"
+
+[tasks.check]
+description = "Run every quality check (also used by CI)"
+run = "bash scripts/check.sh"
