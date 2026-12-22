@@ -301,8 +301,6 @@ smoke-тест. Требуются доступ к сети для баз уяз
 Чтобы получить ссылку для записи, создайте приглашение на вкладке
 «Приглашения» в кабинете владельца и скопируйте его ссылку.
 
-Пример: <https://ai-for-developers-project-386-ynlp.onrender.com/i/y4HAcEsGTThWuknRzo5HvoIltm_VpCe69zTWxd3v6qA>.
-
 ### Подключение Render MCP
 
 В корневом [`opencode.json`](opencode.json) уже настроен сервер Render MCP
