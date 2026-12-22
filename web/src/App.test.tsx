@@ -7,7 +7,6 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import App from "./App";
 
 const server = setupServer(
-  http.get("/api/healthz", () => HttpResponse.json({ status: "ok" })),
   http.get("/api/owner/dashboard", () =>
     HttpResponse.json({ ownerTimeZone: "Europe/Moscow", currentDate: "2026-12-19", meetings: [] }),
   ),
@@ -46,9 +45,14 @@ function open(path: string) {
 }
 
 describe("Owner and Invitation routes", () => {
-  it("reports API availability via the HTTP boundary", async () => {
+  it("shows the informational banner with Wisher instructions and Owner cabinet link", () => {
     open("/");
-    expect(await screen.findByText("Сервис доступен")).toBeDefined();
+    expect(screen.getByRole("heading", { name: "Регистратура" })).toBeDefined();
+    expect(screen.getByText(/Сервис записи на встречи/)).toBeDefined();
+    expect(screen.getByText(/нужна ссылка-приглашение от Владельца/)).toBeDefined();
+    expect(screen.getByRole("link", { name: "Кабинет владельца" }).getAttribute("href")).toBe(
+      "/owner",
+    );
   });
   it("opens Owner dashboard and navigates to nested Calendar", async () => {
     const user = userEvent.setup();
