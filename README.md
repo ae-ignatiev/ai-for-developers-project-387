@@ -8,6 +8,36 @@
 - [Программа Хекслета](https://ru.hexlet.io/programs/ai-for-developers)
 - [Как это должно работать](https://files.hexlet.app/a/2ipc5m)
 
+## Автоматизация в GitHub Actions
+
+В [предыдущем репозитории (`project-386`)](https://github.com/ae-ignatiev/ai-for-developers-project-386)
+разрабатывался сервис записи на встречи. Этот репозиторий (`project-387`)
+продолжает тот же проект: задача нового этапа — запускать проверки, выпуск
+релизов и работу агентов в GitHub Actions.
+
+Файлы сценариев находятся в [`.github/workflows/`](.github/workflows/):
+
+- [`hexlet-check.yml`](.github/workflows/hexlet-check.yml) — запускает проверки
+  Хекслета при отправке коммитов и тегов.
+- [`quality.yml`](.github/workflows/quality.yml) — запускает `mise run check`
+  для pull request, при отправке изменений в `main`, по расписанию и вручную.
+- [`release-please.yml`](.github/workflows/release-please.yml) — обновляет
+  релизный pull request или публикует релиз после его слияния в `main`.
+- [`opencode.yml`](.github/workflows/opencode.yml) — запускает агента по команде
+  `/oc` или `/opencode` в комментарии владельца репозитория.
+- [`opencode-review.yml`](.github/workflows/opencode-review.yml) — публикует
+  ревью готовых pull request владельца из веток этого репозитория.
+- [`opencode-triage.yml`](.github/workflows/opencode-triage.yml) — проводит
+  первичный разбор новых задач GitHub, открытых владельцем репозитория.
+- [`opencode-audit.yml`](.github/workflows/opencode-audit.yml) — ищет в коде
+  `TODO`, `FIXME` и `HACK` каждый понедельник в 09:17 UTC или при ручном
+  запуске. Агент сверяется с существующими задачами и ведёт журнал аудита
+  в одной задаче GitHub. Без переменной репозитория `AGENT_USERS` задание
+  пропускается.
+
+В [`opencode.json`](opencode.json) доступ к внешним каталогам по умолчанию
+запрещён; исключение — `~/.agents/skills/*`.
+
 приложение должно собираться в Docker-образ и запускаться в контейнере
 
 Окно записи занимает 14 календарных дней и сдвигается с течением времени. Начало

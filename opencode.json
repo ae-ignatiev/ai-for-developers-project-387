@@ -15,5 +15,11 @@
         "headers": { "Authorization": "Bearer {env:RENDER_API_KEY}" }
       }
     }
+  },
+  "permission": {
+    "external_directory": {
+      "*": "deny",
+      "~/.agents/skills/*": "allow"
+    }
   }
 }
