@@ -147,17 +147,17 @@ jobs:
           BLOCKED: ${{ needs.review.outputs.blocked }}
           SUMMARY: ${{ needs.review.outputs.summary }}
         run: |
-          sha=$(gh pr view "$PR_NUMBER" --json headRefOid --jq .headRefOid)
+          sha=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json headRefOid --jq .headRefOid)
           logs="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT"
           if [[ "$BLOCKED" == true ]]; then
-            gh pr comment "$PR_NUMBER" --body \
+            gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body \
               "Статус: **нужен человек**. Причина: \`budget_not_configured\`. Для авторевью нужны \`OPENCODE_BUDGET_TOKEN\`, скрипт допуска и \`REVIEW.md\` в основной ветке. Модель не вызвана. [Логи]($logs)."
           elif [[ "$ADMITTED" == false ]]; then
-            gh pr comment "$PR_NUMBER" --body \
+            gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body \
               "Статус: **нужен человек**. Причина: \`limit_exhausted\`. Последний SHA: \`$sha\`. [Логи]($logs)."
           elif [[ "$sha" == "$HEAD_SHA" ]]; then
             {
               printf "Проверенный SHA: \`%s\`. [Логи](%s).\n\n" "$sha" "$logs"
               printf '%s\n' "$SUMMARY"
-            } | gh pr comment "$PR_NUMBER" --body-file -
+            } | gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file -
           fi
