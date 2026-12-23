@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/ae-ignatiev/ai-for-developers-project-387/compare/v0.4.0...v0.5.0) (2026-12-23)
+
+
+### Features
+
+* **ci:** проверять работающую версию из head SHA PR ([#15](https://github.com/ae-ignatiev/ai-for-developers-project-387/issues/15)) ([b1b0894](https://github.com/ae-ignatiev/ai-for-developers-project-387/commit/b1b0894e60405213b8852f6b7f8142e79e0be666))
+
 ## [0.4.0](https://github.com/ae-ignatiev/ai-for-developers-project-387/compare/v0.3.0...v0.4.0) (2026-12-23)
 
 
