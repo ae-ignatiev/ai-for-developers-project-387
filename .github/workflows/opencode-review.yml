@@ -38,7 +38,7 @@ jobs:
 
       - name: Install OpenCode skills
         run: |
-          skills_repo="$HOME/.config/opencode/skills/mattpocock"
+          skills_repo="$HOME/.agents/skills/mattpocock"
           git init "$skills_repo"
           git -C "$skills_repo" fetch --depth=1 https://github.com/mattpocock/skills.git 688f28b1fffc493a91d0d92f4a41ec1a8a853194
           git -C "$skills_repo" checkout --detach FETCH_HEAD
