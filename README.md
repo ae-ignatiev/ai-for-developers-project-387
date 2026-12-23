@@ -21,6 +21,16 @@
   Хекслета при отправке коммитов и тегов.
 - [`quality.yml`](.github/workflows/quality.yml) — запускает `mise run check`
   для pull request, при отправке изменений в `main`, по расписанию и вручную.
+- [`browser-evidence.yml`](.github/workflows/browser-evidence.yml) — проверяет
+  работающую версию из head SHA PR по двум сценариям согласованной Issue.
+  В описании PR укажите ссылку на Issue и для каждого сценария — уникальную
+  метку Playwright (например, `@offline-booking` или `@slot-conflict`) и
+  ожидаемый результат. Новый push или правка описания запускает проверку снова.
+  Если требования в Issue изменились, обновите описание PR. Перед мержем
+  откройте `result.md` и оба trace в артефакте Actions, сверьте сценарии с
+  Issue, а полный SHA — с текущим head PR. Запишите SHA и ссылку на артефакт
+  в поле проверок PR. Для PR без изменения поведения подтвердите причину
+  «Не применимо».
 - [`release-please.yml`](.github/workflows/release-please.yml) — обновляет
   релизный pull request или публикует релиз после его слияния в `main`.
 - [`opencode.yml`](.github/workflows/opencode.yml) — запускает агента по команде

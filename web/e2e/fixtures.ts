@@ -34,6 +34,7 @@ export const test = base.extend({
           )
           .toBe(200),
       ]);
+      info.annotations.push({ type: "app-ready" });
       await use(origin);
     } finally {
       server.kill();
