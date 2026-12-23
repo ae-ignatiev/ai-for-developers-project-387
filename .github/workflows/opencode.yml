@@ -57,17 +57,30 @@ jobs:
           BUDGET_TOKEN: ${{ secrets.OPENCODE_BUDGET_TOKEN }}
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
-        run: python3 .github/opencode-budget.py
+        run: |
+          if [[ -z "$BUDGET_TOKEN" || ! -f .github/opencode-budget.py ]]; then
+            echo 'blocked=true' >> "$GITHUB_OUTPUT"
+            echo '::notice::PR agent needs OPENCODE_BUDGET_TOKEN and the budget script on the default branch.'
+            exit 0
+          fi
+          python3 .github/opencode-budget.py
 
-      - name: Report exhausted budget
-        if: steps.budget.outputs.admitted == 'false'
+      - name: Report unavailable budget
+        if: steps.budget.outputs.blocked == 'true' || steps.budget.outputs.admitted == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+          BLOCKED: ${{ steps.budget.outputs.blocked }}
         run: |
+          logs="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT"
+          if [[ "$BLOCKED" == true ]]; then
+            gh pr comment "$PR_NUMBER" --body \
+              "Статус: **нужен человек**. Причина: \`budget_not_configured\`. Для команды в PR нужны \`OPENCODE_BUDGET_TOKEN\` и скрипт допуска в основной ветке. Модель не вызвана. [Логи]($logs)."
+            exit 0
+          fi
           sha=$(gh pr view "$PR_NUMBER" --json headRefOid --jq .headRefOid)
           gh pr comment "$PR_NUMBER" --body \
-            "Статус: **нужен человек**. Причина: \`limit_exhausted\`. Последний SHA: \`$sha\`. [Логи]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT)."
+            "Статус: **нужен человек**. Причина: \`limit_exhausted\`. Последний SHA: \`$sha\`. [Логи]($logs)."
 
       - name: Install OpenCode skills
         if: steps.budget.outcome == 'skipped' || steps.budget.outputs.admitted == 'true'

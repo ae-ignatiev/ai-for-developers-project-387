@@ -30,6 +30,7 @@ jobs:
     outputs:
       admitted: ${{ steps.budget.outputs.admitted }}
       attempt: ${{ steps.budget.outputs.attempt }}
+      blocked: ${{ steps.budget.outputs.blocked }}
       summary: ${{ steps.review.outputs.summary }}
     permissions:
       contents: read
@@ -52,6 +53,12 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
+          if [[ -z "$BUDGET_TOKEN" || ! -f .github/opencode-budget.py || ! -f REVIEW.md ]]; then
+            echo 'blocked=true' >> "$GITHUB_OUTPUT"
+            echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+            echo '::notice::PR review needs OPENCODE_BUDGET_TOKEN and the budget script and REVIEW.md on the default branch.'
+            exit 0
+          fi
           python3 .github/opencode-budget.py
           cp REVIEW.md "$RUNNER_TEMP/REVIEW.md"
           sha=$(gh pr view "$PR_NUMBER" --json headRefOid --jq .headRefOid)
@@ -123,7 +130,8 @@ jobs:
     needs: review
     if: >-
       needs.review.outputs.attempt == github.run_attempt &&
-      (needs.review.outputs.admitted == 'false' || needs.review.outputs.summary != '')
+      (needs.review.outputs.blocked == 'true' ||
+       needs.review.outputs.admitted == 'false' || needs.review.outputs.summary != '')
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions:
@@ -136,11 +144,15 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           ADMITTED: ${{ needs.review.outputs.admitted }}
+          BLOCKED: ${{ needs.review.outputs.blocked }}
           SUMMARY: ${{ needs.review.outputs.summary }}
         run: |
           sha=$(gh pr view "$PR_NUMBER" --json headRefOid --jq .headRefOid)
           logs="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT"
-          if [[ "$ADMITTED" == false ]]; then
+          if [[ "$BLOCKED" == true ]]; then
+            gh pr comment "$PR_NUMBER" --body \
+              "Статус: **нужен человек**. Причина: \`budget_not_configured\`. Для авторевью нужны \`OPENCODE_BUDGET_TOKEN\`, скрипт допуска и \`REVIEW.md\` в основной ветке. Модель не вызвана. [Логи]($logs)."
+          elif [[ "$ADMITTED" == false ]]; then
             gh pr comment "$PR_NUMBER" --body \
               "Статус: **нужен человек**. Причина: \`limit_exhausted\`. Последний SHA: \`$sha\`. [Логи]($logs)."
           elif [[ "$sha" == "$HEAD_SHA" ]]; then
