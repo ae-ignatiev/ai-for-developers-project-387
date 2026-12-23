@@ -33,7 +33,10 @@ export const test = base.extend({
             { message: `Wait for production Go on ${origin} for ${browserName}` },
           )
           .toBe(200),
-      ]);
+      ]).catch((error: unknown) => {
+        info.annotations.push({ type: "app-start-failed" });
+        throw error;
+      });
       info.annotations.push({ type: "app-ready" });
       await use(origin);
     } finally {

@@ -23,6 +23,11 @@ def specs(suites):
         yield from specs(suite.get("suites", []))
 
 
+def selection(body):
+    text = re.sub(r"<!--.*?-->", "", body or "", flags=re.S).replace("\r", "")
+    return {name: field(text, name) for name in ("Issue", "Основной", "Соседний", "Не применимо")}
+
+
 def verify(rows, directory):
     tags = [row["tag"] for row in rows]
     pattern = rf"(?:^|\s)(?:{'|'.join(map(re.escape, tags))})(?=\s|$)"
@@ -36,6 +41,9 @@ def verify(rows, directory):
             run = subprocess.run(command + (["--list"] if listing else []), env=env)
             data = json.loads(report.read_text())
             report.unlink()
+            if data["errors"]:
+                raise ValueError("Не удалось подготовить или выполнить запуск Playwright: "
+                                 + data["errors"][0]["message"])
             selected = list(specs(data["suites"]))
             for spec in selected:
                 spec["tags"] = {"@" + tag.removeprefix("@") for tag in spec["tags"]}
@@ -49,17 +57,23 @@ def verify(rows, directory):
                 continue
             for row in rows:
                 test = next(s for s in selected if row["tag"] in s["tags"])["tests"][0]
+                annotations = {item["type"] for item in test["annotations"]}
+                if "app-start-failed" in annotations:
+                    row["status"] = "не выполнен: ошибка запуска приложения"
+                elif "app-ready" in annotations:
+                    row["status"] = "ошибка сценария"
                 for result in test["results"]:
-                    if any(a["type"] == "app-ready" for a in test["annotations"]):
-                        row["status"] = "ошибка"
-                    for attachment in result["attachments"]:
+                    for index, attachment in enumerate(result["attachments"]):
                         if attachment["name"] == "trace":
                             target = directory / (row["tag"][1:] + ".zip")
                             shutil.copyfile(attachment["path"], target)
                             row["trace"] = f"[trace]({target.name})"
+                        elif attachment["contentType"] == "image/png" and attachment.get("path"):
+                            target = directory / f"{row['tag'][1:]}-{index}.png"
+                            shutil.copyfile(attachment["path"], target)
                     if (len(test["results"]) == 1 and test["expectedStatus"] == "passed"
                             and result["status"] == "passed" and row["trace"] != "—"
-                            and row["status"] == "ошибка"):
+                            and "app-ready" in annotations):
                         row["status"] = "пройден"
             run.check_returncode()
             if any(row["status"] != "пройден" for row in rows):
@@ -68,23 +82,24 @@ def verify(rows, directory):
 
 def main(mode, directory):
     directory.mkdir(parents=True, exist_ok=True)
-    pr = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())["pull_request"]
+    event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+    pr = event["pull_request"]
     sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-    body = re.sub(r"<!--.*?-->", "", pr.get("body") or "", flags=re.S).replace("\r", "")
     issue = ""
     rows = []
     summary = "Проверка не завершена: см. журнал подготовки и запуска."
     try:
-        issue = field(body, "Issue")
-        reason = field(body, "Не применимо")
+        fields = selection(pr.get("body"))
+        issue = fields["Issue"]
+        reason = fields["Не применимо"]
         for role in ("Основной", "Соседний"):
-            value = field(body, role)
+            value = fields[role]
             tag, _, expected = value.partition("|")
             rows.append(dict(role=role, tag=tag.strip(), expected=expected.strip(),
                              status="не выполнен", trace="—"))
         if sha != pr["head"]["sha"]:
             raise ValueError("Фактический HEAD не совпадает с head SHA события PR")
-        if reason and not any(row["tag"] or row["expected"] for row in rows):
+        if reason and not any([issue, fields["Основной"], fields["Соседний"]]):
             summary = "Не применимо: " + reason
         else:
             if reason or not re.fullmatch(r"https://github\.com/[\w.-]+/[\w.-]+/issues/[1-9]\d*", issue):
@@ -96,8 +111,16 @@ def main(mode, directory):
                 verify(rows, directory)
                 summary = "Оба сценария пройдены."
         if mode == "prepare" and "GITHUB_OUTPUT" in os.environ:
+            changed = event.get("changes", {})
+            relevant = event.get("action") != "edited" or "base" in changed
+            if not relevant and "body" in changed:
+                try:
+                    relevant = selection(changed["body"]["from"]) != fields
+                except ValueError:
+                    relevant = True  # Correcting a previously malformed selection.
             with open(os.environ["GITHUB_OUTPUT"], "a") as out:
-                print("applicable=" + ("false" if reason else "true"), file=out)
+                print("applicable=" + str(relevant and not reason).lower(), file=out)
+                print("publish=" + str(relevant).lower(), file=out)
     except Exception as error:
         summary = f"Ошибка проверки: {error}. Подробности в журнале задания."
         raise
