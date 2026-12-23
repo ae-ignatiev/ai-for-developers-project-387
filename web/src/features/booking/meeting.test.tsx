@@ -1,5 +1,5 @@
 import { onlineManager, QueryClientProvider } from "@tanstack/react-query";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
@@ -94,7 +94,7 @@ it.each(unavailableCases)(
     await user.click(screen.getByRole("button", { name: "30 минут" }));
     await user.click(screen.getByRole("button", { name: "Продолжить" }));
     await user.click(screen.getByRole("button", { name: /21 декабря/ }));
-    expect(await screen.findByRole("heading", { name: heading })).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole("heading", { name: heading })).toHaveFocus());
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
     expect(screen.queryByText("Короткое описание")).not.toBeInTheDocument();
   },

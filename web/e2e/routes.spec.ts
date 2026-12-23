@@ -78,7 +78,10 @@ test("the public Invitation load failure is announced and allows keyboard recove
 test("first screen is keyboard accessible and has no axe violations", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Регистратура" })).toBeVisible();
-  await expect(page.getByText("Сервис доступен")).toBeVisible();
+  await expect(page.getByText(/Сервис записи на встречи/)).toBeVisible();
+  await expect(page.getByText(/нужна ссылка-приглашение от Владельца/)).toBeVisible();
+  await expect(page.getByText("Сервис доступен")).toHaveCount(0);
+  await expect(page.getByRole("button")).toHaveCount(0);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Кабинет владельца" })).toBeFocused();

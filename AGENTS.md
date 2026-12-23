@@ -16,6 +16,14 @@
   path and rule, and a reason. Security exceptions also need an enforced
   expiry date.
 
+## Commit messages
+
+- Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
+  for all commit messages. Use `<type>[optional scope][!]: <description>`.
+- Use `feat` for new features and `fix` for bug fixes. Other types are allowed.
+- Mark breaking changes with `!` before the colon, a `BREAKING CHANGE:` footer,
+  or both.
+
 ## Agent skills
 
 ### Issue tracker

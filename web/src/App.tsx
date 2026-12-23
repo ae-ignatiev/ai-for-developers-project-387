@@ -2,6 +2,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { createQueryClient } from "./api/query";
+import { Button } from "./components/ui/button";
 import {
   CreateInvitationPage,
   InvitationDetailPage,
@@ -77,29 +78,31 @@ function NotFound({ insideOwner = false }: { insideOwner?: boolean }) {
 }
 
 function Home() {
-  const [status, setStatus] = useState("Проверяем доступность сервиса");
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/healthz", { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error("Health check failed");
-        setStatus("Сервис доступен");
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setStatus("Сервис недоступен");
-      });
-    return () => controller.abort();
-  }, []);
   return (
     <main className="p-8">
-      <Page title="Регистратура" />
-      <output className="mt-4 block">{status}</output>
-      <Link
-        className="mt-4 inline-block underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        to="/owner"
-      >
-        Кабинет владельца
-      </Link>
+      <div className="mx-auto max-w-2xl space-y-6">
+        <header className="space-y-2">
+          <Page title="Регистратура" />
+          <p>
+            Сервис записи на встречи: Владелец публикует доступное время, а Желающие выбирают
+            свободный слот и бронируют звонок или встречу.
+          </p>
+        </header>
+        <section aria-labelledby="wishers-how-to" className="space-y-2">
+          <h2 id="wishers-how-to" className="text-xl font-semibold">
+            Как записаться на встречу
+          </h2>
+          <p>Чтобы создать встречу, Желающему нужна ссылка-приглашение от Владельца.</p>
+          <ol className="list-decimal space-y-1 pl-5">
+            <li>Откройте ссылку-приглашение, полученную от Владельца.</li>
+            <li>Выберите длительность, день и свободный слот.</li>
+            <li>Укажите имя, формат встречи и другие детали, затем подтвердите запись.</li>
+          </ol>
+        </section>
+        <Button asChild size="lg">
+          <Link to="/owner">Кабинет владельца</Link>
+        </Button>
+      </div>
     </main>
   );
 }
