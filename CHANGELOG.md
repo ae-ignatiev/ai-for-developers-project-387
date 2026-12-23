@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/ae-ignatiev/ai-for-developers-project-387/compare/v0.3.0...v0.4.0) (2026-12-23)
+
+
+### Features
+
+* replace main page placeholder with informational banner ([#7](https://github.com/ae-ignatiev/ai-for-developers-project-387/issues/7)) ([70685df](https://github.com/ae-ignatiev/ai-for-developers-project-387/commit/70685df7af389b2b6eb53690deea37a2e1351c52))
+
 ## [0.3.0](https://github.com/ae-ignatiev/ai-for-developers-project-387/compare/v0.2.2...v0.3.0) (2026-12-22)
 
 
