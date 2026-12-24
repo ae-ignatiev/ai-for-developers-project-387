@@ -5,7 +5,7 @@
 
 ### Bug Fixes
 
-* **ci:** allow 30 minutes for automatic OpenCode reviews ([#33](https://github.com/ae-ignatiev/ai-for-developers-project-387/issues/33)) ([#34](https://github.com/ae-ignatiev/ai-for-developers-project-387/issues/34)) ([fb73476](https://github.com/ae-ignatiev/ai-for-developers-project-387/commit/fb734769114e9be05e1df0416e4537df04b0939a))
+* **ci:** allow 30 minutes for automatic OpenCode reviews
 
 ## [0.5.3](https://github.com/ae-ignatiev/ai-for-developers-project-387/compare/v0.5.2...v0.5.3) (2026-12-24)
 
