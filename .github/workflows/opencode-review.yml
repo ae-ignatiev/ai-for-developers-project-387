@@ -2,13 +2,14 @@ name: opencode-review
 run-name: >-
   ${{ !github.event.pull_request.draft &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.user.login == github.repository_owner &&
+      (github.event.pull_request.user.login == github.repository_owner ||
+       github.event.pull_request.user.login == 'github-actions[bot]') &&
       format('OpenCode PR #{0}', github.event.pull_request.number) ||
       'OpenCode review skipped' }}
 
 # Независимое авторевью PR. Ревьюер читает diff и CI, но не меняет код.
 # PR из форков не получают секреты и пропускаются, PR из веток репозитория
-# ревьюятся только от владельца репозитория.
+# ревьюятся только от владельца или github-actions[bot].
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -24,7 +25,8 @@ jobs:
     if: |
       !github.event.pull_request.draft &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.user.login == github.repository_owner
+      (github.event.pull_request.user.login == github.repository_owner ||
+       github.event.pull_request.user.login == 'github-actions[bot]')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
