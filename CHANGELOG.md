@@ -5,7 +5,7 @@
 
 ### Bug Fixes
 
-* **ci:** review pull requests opened by GitHub Actions ([#30](https://github.com/ae-ignatiev/ai-for-developers-project-387/issues/30)) ([#31](https://github.com/ae-ignatiev/ai-for-developers-project-387/issues/31)) ([341e4fd](https://github.com/ae-ignatiev/ai-for-developers-project-387/commit/341e4fd49a20fc9d0236c7efdea9e5aaad3a8f5b))
+* **ci:** review pull requests opened by GitHub Actions
 
 ## [0.5.2](https://github.com/ae-ignatiev/ai-for-developers-project-387/compare/v0.5.1...v0.5.2) (2026-12-24)
 
