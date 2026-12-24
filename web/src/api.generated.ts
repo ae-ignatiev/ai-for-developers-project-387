@@ -152,6 +152,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/owner/upcoming-meetings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the Owner's upcoming Meetings
+         * @description Returns Meetings starting from tomorrow through the last day of the current booking window in the Owner time zone, optionally narrowed by inclusive Owner-local dates and limited by the configured upcoming limit.
+         */
+        get: operations["getUpcomingMeetings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/invitations/{token}": {
         parameters: {
             query?: never;
@@ -1140,6 +1160,32 @@ export interface components {
             [key: string]: unknown;
         };
         /**
+         * @description Current date and upcoming Meetings in the Owner's booking window.
+         * @example {
+         *       "ownerTimeZone": "Europe/Moscow",
+         *       "currentDate": "2026-12-22",
+         *       "meetings": []
+         *     }
+         */
+        UpcomingMeetings: {
+            /**
+             * @description Owner IANA time zone for interpreting Meeting dates and times.
+             * @example Europe/Moscow
+             */
+            ownerTimeZone: string;
+            /**
+             * Format: date
+             * @description Current date in the Owner time zone.
+             * @example 2026-12-22
+             */
+            currentDate: string;
+            /**
+             * @description Meetings starting on an Owner-local date in the effective upcoming interval, sorted by start instant then id.
+             * @example []
+             */
+            meetings: components["schemas"]["OwnerMeeting"][];
+        };
+        /**
          * @description Mutable Invitation parameters supplied by the Owner on edit, fully replacing the previous values.
          * @example {
          *       "expectedRevision": 3,
@@ -1818,6 +1864,73 @@ export interface operations {
             };
             /** @description HTTP 413 request body too large error. */
             413: {
+                headers: {
+                    /** @description Responses must not be stored in a cache. */
+                    "Cache-Control": "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description HTTP 500 internal error. */
+            500: {
+                headers: {
+                    /** @description Responses must not be stored in a cache. */
+                    "Cache-Control": "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    getUpcomingMeetings: {
+        parameters: {
+            query?: {
+                /** @description Optional first included Owner-local date; defaults to tomorrow in the Owner time zone. */
+                from?: string;
+                /** @description Optional last included Owner-local date; defaults to the last day of the current booking window. */
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The request has succeeded. */
+            200: {
+                headers: {
+                    /** @description Responses must not be stored in a cache. */
+                    "Cache-Control": "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "ownerTimeZone": "Europe/Moscow",
+                     *       "currentDate": "2026-12-22",
+                     *       "meetings": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["UpcomingMeetings"];
+                };
+            };
+            /** @description HTTP 400 bad request error. */
+            400: {
+                headers: {
+                    /** @description Responses must not be stored in a cache. */
+                    "Cache-Control": "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description HTTP 422 semantic validation error. */
+            422: {
                 headers: {
                     /** @description Responses must not be stored in a cache. */
                     "Cache-Control": "no-store";

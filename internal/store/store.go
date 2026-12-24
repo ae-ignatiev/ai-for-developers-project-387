@@ -28,4 +28,5 @@ type Store interface {
 	ListInvitationMeetings(invitationID string) ([]domain.Meeting, error)
 	GetDashboard() (domain.OwnerSchedule, error)
 	GetCalendar(month string) (domain.OwnerSchedule, error)
+	GetUpcomingMeetings(from, to string) (domain.OwnerSchedule, error)
 }

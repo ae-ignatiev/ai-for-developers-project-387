@@ -54,6 +54,70 @@ func (s *server) serveDashboard(w http.ResponseWriter, r *http.Request) {
 	writeOwnerSchedule(w, r, schedule, err)
 }
 
+func (s *server) serveUpcomingMeetings(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		writeMethodNotAllowed(w, r, "GET, HEAD")
+		return
+	}
+	from, to, validation, ok := parseUpcomingMeetingsQuery(r.URL.RawQuery)
+	if !ok {
+		writeAPIError(w, r, http.StatusBadRequest, codeBadRequest, "Bad request")
+		return
+	}
+	if validation != nil {
+		writeValidationError(w, r, validation)
+		return
+	}
+	schedule, err := s.store.GetUpcomingMeetings(from, to)
+	writeOwnerSchedule(w, r, schedule, err)
+}
+
+// parseUpcomingMeetingsQuery accepts only optional canonical from and to
+// Owner-local dates. A malformed query is a transport error; an explicit range
+// whose start is after its end is a semantic validation error.
+func parseUpcomingMeetingsQuery(rawQuery string) (string, string, *domain.ValidationError, bool) {
+	if rawQuery == "" {
+		return "", "", nil, true
+	}
+	values, err := url.ParseQuery(rawQuery)
+	if err != nil || len(values) == 0 {
+		return "", "", nil, false
+	}
+	for key, items := range values {
+		if (key != "from" && key != "to") || len(items) != 1 {
+			return "", "", nil, false
+		}
+	}
+	parseDate := func(raw string) (string, bool) {
+		parsed, err := time.Parse("2006-01-02", raw)
+		if err != nil || parsed.Year() < 1 || parsed.Format("2006-01-02") != raw {
+			return "", false
+		}
+		return raw, true
+	}
+	var from, to string
+	if items, exists := values["from"]; exists {
+		parsed, valid := parseDate(items[0])
+		if !valid {
+			return "", "", nil, false
+		}
+		from = parsed
+	}
+	if items, exists := values["to"]; exists {
+		parsed, valid := parseDate(items[0])
+		if !valid {
+			return "", "", nil, false
+		}
+		to = parsed
+	}
+	if from != "" && to != "" && from > to {
+		return from, to, &domain.ValidationError{Fields: []domain.FieldError{{
+			Path: "/to", Code: domain.FieldOutOfRange,
+		}}}, true
+	}
+	return from, to, nil, true
+}
+
 func (s *server) serveCalendar(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet && r.Method != http.MethodHead {
 		writeMethodNotAllowed(w, r, "GET, HEAD")

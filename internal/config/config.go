@@ -28,6 +28,7 @@ type StopSlot struct {
 type Config struct {
 	OwnerTimeZone         string                `json:"ownerTimeZone"`
 	BookingWindowDays     int                   `json:"bookingWindowDays"`
+	UpcomingMeetingsLimit int                   `json:"upcomingMeetingsLimit"`
 	StartGridMinutes      int                   `json:"startGridMinutes"`
 	LocationMaxCodePoints int                   `json:"locationMaxCodePoints"`
 	WorkingHours          map[string][]Interval `json:"workingHours"`
@@ -38,7 +39,7 @@ var weekdays = []string{"monday", "tuesday", "wednesday", "thursday", "friday", 
 
 func Defaults() Config {
 	c := Config{
-		OwnerTimeZone: "Europe/Moscow", BookingWindowDays: 14,
+		OwnerTimeZone: "Europe/Moscow", BookingWindowDays: 14, UpcomingMeetingsLimit: 30,
 		StartGridMinutes: 15, LocationMaxCodePoints: 250,
 		WorkingHours: make(map[string][]Interval), StopSlots: []StopSlot{},
 	}
@@ -150,6 +151,9 @@ func (c Config) validate() error {
 	}
 	if c.BookingWindowDays <= 0 {
 		bad("bookingWindowDays", "must be positive")
+	}
+	if c.UpcomingMeetingsLimit <= 0 {
+		bad("upcomingMeetingsLimit", "must be positive")
 	}
 	if c.LocationMaxCodePoints <= 0 {
 		bad("locationMaxCodePoints", "must be positive")

@@ -608,6 +608,26 @@ model Dashboard {
   meetings: OwnerMeeting[];
 }
 
+@doc("Current date and upcoming Meetings in the Owner's booking window.")
+@example(#{
+  ownerTimeZone: "Europe/Moscow",
+  currentDate: plainDate.fromISO("2026-12-22"),
+  meetings: #[],
+})
+model UpcomingMeetings {
+  @doc("Owner IANA time zone for interpreting Meeting dates and times.")
+  @example("Europe/Moscow")
+  ownerTimeZone: string;
+
+  @doc("Current date in the Owner time zone.")
+  @example(plainDate.fromISO("2026-12-22"))
+  currentDate: plainDate;
+
+  @doc("Meetings starting on an Owner-local date in the effective upcoming interval, sorted by start instant then id.")
+  @example(#[])
+  meetings: OwnerMeeting[];
+}
+
 @doc("A calendar month in canonical YYYY-MM form, with year from 0001 to 9999.")
 @pattern("^[0-9]{4}-(0[1-9]|1[0-2])$")
 scalar CalendarMonth extends string;
@@ -653,6 +673,41 @@ model Calendar {
   },
 })
 op getDashboard(): ReadResponse<Dashboard> | InternalError;
+
+@route("/api/owner/upcoming-meetings")
+@get
+@summary("Read the Owner's upcoming Meetings")
+@doc("Returns Meetings starting from tomorrow through the last day of the current booking window in the Owner time zone, optionally narrowed by inclusive Owner-local dates and limited by the configured upcoming limit.")
+@tag("Owner Schedule")
+@opExample(#{
+  parameters: #{
+    from: plainDate.fromISO("2026-12-23"),
+    to: plainDate.fromISO("2026-12-31"),
+  },
+  returnType: #{
+    cacheControl: "no-store",
+    body: #{
+      ownerTimeZone: "Europe/Moscow",
+      currentDate: plainDate.fromISO("2026-12-22"),
+      meetings: #[],
+    },
+  },
+})
+op getUpcomingMeetings(
+  @doc("Optional first included Owner-local date; defaults to tomorrow in the Owner time zone.")
+  @example(plainDate.fromISO("2026-12-23"))
+  @query
+  from?: plainDate,
+
+  @doc("Optional last included Owner-local date; defaults to the last day of the current booking window.")
+  @example(plainDate.fromISO("2026-12-31"))
+  @query
+  to?: plainDate,
+):
+  | ReadResponse<UpcomingMeetings>
+  | BadRequest
+  | ValidationFailed
+  | InternalError;
 
 @route("/api/owner/calendar")
 @get

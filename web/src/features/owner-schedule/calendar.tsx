@@ -41,6 +41,13 @@ function daysByWeek(month: string) {
   );
 }
 
+function compareMeetings(first: OwnerMeeting, second: OwnerMeeting) {
+  const startDifference = Date.parse(first.start) - Date.parse(second.start);
+  if (startDifference !== 0) return startDifference;
+  if (first.id === second.id) return 0;
+  return first.id < second.id ? -1 : 1;
+}
+
 export function groupMeetings(meetings: OwnerMeeting[], timeZone: string) {
   const formatter = new Intl.DateTimeFormat("en", {
     timeZone,
@@ -49,7 +56,7 @@ export function groupMeetings(meetings: OwnerMeeting[], timeZone: string) {
     day: "2-digit",
   });
   const groups = new Map<string, OwnerMeeting[]>();
-  for (const meeting of meetings) {
+  for (const meeting of [...meetings].sort(compareMeetings)) {
     const parts = formatter.formatToParts(new Date(meeting.start));
     const year = parts.find((part) => part.type === "year")?.value.padStart(4, "0");
     const month = parts.find((part) => part.type === "month")?.value;
@@ -59,7 +66,11 @@ export function groupMeetings(meetings: OwnerMeeting[], timeZone: string) {
     if (group) group.push(meeting);
     else groups.set(date, [meeting]);
   }
-  return groups;
+  return new Map([...groups].sort(([first], [second]) => first.localeCompare(second)));
+}
+
+export function dayHeading(date: string, timeZone: string) {
+  return `${dateLabel(date)} · ${timeZone}`;
 }
 
 export function MonthCalendar({

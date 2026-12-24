@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import type { Calendar } from "../../api/client";
-import { useCalendar, useDashboard } from "../../api/query";
-import { dateLabel, groupMeetings, MonthCalendar } from "./calendar";
+import { useCalendar, useDashboard, useUpcomingMeetings } from "../../api/query";
+import { dateLabel, dayHeading, groupMeetings, MonthCalendar } from "./calendar";
 
 import { MeetingList } from "./meeting-list";
 
@@ -48,6 +48,45 @@ function MiniCalendar({ currentDate }: { currentDate: string }) {
   );
 }
 
+function UpcomingMeetingsSection() {
+  const query = useUpcomingMeetings();
+  const meetingsByDate = query.data
+    ? groupMeetings(query.data.meetings, query.data.ownerTimeZone)
+    : null;
+  return (
+    <section aria-labelledby="upcoming-meetings" className="min-w-0 space-y-3">
+      <h2 id="upcoming-meetings" className="text-xl font-semibold">
+        Предстоящие встречи
+      </h2>
+      {query.isPending ? (
+        <output>Загрузка предстоящих встреч…</output>
+      ) : query.isError ? (
+        <LoadFailure
+          message="Не удалось загрузить предстоящие встречи."
+          retry={() => void query.refetch()}
+        />
+      ) : meetingsByDate && meetingsByDate.size > 0 && query.data ? (
+        <div className="space-y-6">
+          {[...meetingsByDate].map(([date, meetings]) => (
+            <section key={date} aria-labelledby={`upcoming-${date}`} className="min-w-0 space-y-3">
+              <h3 id={`upcoming-${date}`} className="font-semibold">
+                {dayHeading(date, query.data.ownerTimeZone)}
+              </h3>
+              <MeetingList
+                meetings={meetings}
+                timeZone={query.data.ownerTimeZone}
+                empty="Предстоящих встреч нет."
+              />
+            </section>
+          ))}
+        </div>
+      ) : (
+        <p className="text-muted-foreground">Предстоящих встреч нет.</p>
+      )}
+    </section>
+  );
+}
+
 export function DashboardPage() {
   const query = useDashboard();
   return (
@@ -85,6 +124,7 @@ export function DashboardPage() {
           </section>
         </div>
       )}
+      <UpcomingMeetingsSection />
     </div>
   );
 }
