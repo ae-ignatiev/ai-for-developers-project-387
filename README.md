@@ -37,7 +37,8 @@
 - [`opencode.yml`](.github/workflows/opencode.yml) — запускает агента по команде
   `/oc` или `/opencode` в комментарии владельца репозитория.
 - [`opencode-review.yml`](.github/workflows/opencode-review.yml) — публикует
-  ревью готовых pull request владельца из веток этого репозитория.
+  ревью готовых pull request из веток этого репозитория, если автор —
+  владелец или `github-actions[bot]`.
 - [`opencode-triage.yml`](.github/workflows/opencode-triage.yml) — проводит
   первичный разбор новых задач GitHub, открытых владельцем репозитория.
 - [`opencode-audit.yml`](.github/workflows/opencode-audit.yml) — ищет в коде
