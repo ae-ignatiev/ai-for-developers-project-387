@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.4](https://github.com/ae-ignatiev/ai-for-developers-project-387/compare/v0.5.3...v0.5.4) (2026-12-24)
+
+
+### Bug Fixes
+
+* **ci:** allow 30 minutes for automatic OpenCode reviews
+
 ## [0.5.3](https://github.com/ae-ignatiev/ai-for-developers-project-387/compare/v0.5.2...v0.5.3) (2026-12-24)
 
 
