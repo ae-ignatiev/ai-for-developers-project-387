@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.0](https://github.com/ae-ignatiev/ai-for-developers-project-387/compare/v0.5.4...v0.6.0) (2026-12-24)
+
+
+### Features
+
+* **ci:** сохранять исходные данные и результаты аудита ([#36](https://github.com/ae-ignatiev/ai-for-developers-project-387/issues/36)) ([479257d](https://github.com/ae-ignatiev/ai-for-developers-project-387/commit/479257dc55f2804209a926e26366963ace108f9a))
+* **owner:** add upcoming meetings list ([#19](https://github.com/ae-ignatiev/ai-for-developers-project-387/issues/19), [#20](https://github.com/ae-ignatiev/ai-for-developers-project-387/issues/20), [#21](https://github.com/ae-ignatiev/ai-for-developers-project-387/issues/21)) ([#26](https://github.com/ae-ignatiev/ai-for-developers-project-387/issues/26)) ([46cef4d](https://github.com/ae-ignatiev/ai-for-developers-project-387/commit/46cef4d609d21de4440e8649814e5d34da207787))
+
 ## [0.5.4](https://github.com/ae-ignatiev/ai-for-developers-project-387/compare/v0.5.3...v0.5.4) (2026-12-24)
 
 
