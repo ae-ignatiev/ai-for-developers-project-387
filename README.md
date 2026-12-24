@@ -49,8 +49,9 @@
   После успешного шага **Upload audit candidates**
   в разделе **Artifacts** доступен архив `audit-candidates-<номер попытки>`
   с исходными совпадениями, путями и номерами строк.
-  Постоянный результат хранится в issue «Журнал аудита TODO, FIXME и HACK»
-  ([поиск журнала](https://github.com/ae-ignatiev/ai-for-developers-project-387/issues?q=is%3Aissue+in%3Atitle+%22Журнал+аудита+TODO%2C+FIXME+и+HACK%22)):
+  [Прогон №51596916507](https://github.com/ae-ignatiev/ai-for-developers-project-387/actions/runs/51596916507) завершился без находок.
+  Постоянный результат хранится в
+  [issue «Журнал аудита TODO, FIXME и HACK»](https://github.com/ae-ignatiev/ai-for-developers-project-387/issues/37):
   строка каждого завершённого аудита содержит дату, ссылку на прогон и ссылки
   на задачи либо вывод «находок нет». Для новой проблемы агент создаёт задачу
   с доказательством, предлагаемым действием и ссылкой на журнал. Если задача
