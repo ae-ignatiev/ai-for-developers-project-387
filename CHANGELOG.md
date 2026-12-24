@@ -5,7 +5,7 @@
 
 ### Bug Fixes
 
-* **ci:** allow OpenCode commands to run for 30 minutes ([#23](https://github.com/ae-ignatiev/ai-for-developers-project-387/issues/23)) ([#24](https://github.com/ae-ignatiev/ai-for-developers-project-387/issues/24)) ([e5430d0](https://github.com/ae-ignatiev/ai-for-developers-project-387/commit/e5430d0f3a11d9cba89112dbfd4913625f4f9580))
+* **ci:** allow OpenCode commands to run for 30 minutes
 
 ## [0.5.0](https://github.com/ae-ignatiev/ai-for-developers-project-387/compare/v0.4.0...v0.5.0) (2026-12-23)
 
