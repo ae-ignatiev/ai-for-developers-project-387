@@ -15,6 +15,7 @@ const availabilityRoot = [...publicRoot, "availability"] as const;
 
 export const queryKeys = {
   dashboard: [...ownerRoot, "dashboard"] as const,
+  upcomingMeetings: [...ownerRoot, "upcoming-meetings"] as const,
   calendar: (month: string | undefined) => [...ownerRoot, "calendar", month] as const,
   invitations: [...ownerRoot, "invitations"] as const,
   invitation: (invitationId: string) => [...ownerRoot, "invitations", invitationId] as const,
@@ -63,6 +64,13 @@ export function useDashboard() {
   return useQuery({
     queryKey: queryKeys.dashboard,
     queryFn: ({ signal }) => api.getDashboard({ signal }),
+  });
+}
+
+export function useUpcomingMeetings() {
+  return useQuery({
+    queryKey: queryKeys.upcomingMeetings,
+    queryFn: ({ signal }) => api.getUpcomingMeetings({ signal }),
   });
 }
 

@@ -1,5 +1,5 @@
-import { QueryClientProvider, useQuery } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { QueryClientProvider, focusManager, useQuery } from "@tanstack/react-query";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
@@ -25,12 +25,17 @@ import {
   useInvitations,
   usePublicInvitation,
   useRevokeInvitation,
+  useUpcomingMeetings,
   useUpdateInvitation,
 } from "./query";
 
 const server = setupServer();
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
-afterEach(() => server.resetHandlers());
+afterEach(() => {
+  cleanup();
+  focusManager.setFocused(undefined);
+  server.resetHandlers();
+});
 afterAll(() => server.close());
 
 describe("typed API adapter", () => {
@@ -41,6 +46,29 @@ describe("typed API adapter", () => {
     );
     const result = await api.listInvitations();
     expect(result.invitations).toEqual([invitation]);
+  });
+
+  it("unwraps upcoming Meetings and sends only provided range parameters", async () => {
+    const urls: URL[] = [];
+    const upcoming = {
+      ownerTimeZone: "Europe/Moscow",
+      currentDate: "2026-12-22",
+      meetings: [],
+    };
+    server.use(
+      http.get("/api/owner/upcoming-meetings", ({ request }) => {
+        urls.push(new URL(request.url));
+        return HttpResponse.json(upcoming);
+      }),
+    );
+
+    await expect(api.getUpcomingMeetings()).resolves.toEqual(upcoming);
+    await expect(
+      api.getUpcomingMeetings({ from: "2026-12-23", to: "2026-12-31" }),
+    ).resolves.toEqual(upcoming);
+    expect(urls[0].search).toBe("");
+    expect(urls[1].searchParams.get("from")).toBe("2026-12-23");
+    expect(urls[1].searchParams.get("to")).toBe("2026-12-31");
   });
 
   it("throws ApiError with status and generated error payload", async () => {
@@ -125,6 +153,7 @@ it("refreshes Owner schedule and history and all active availability after booki
   let booked = false;
   let metadataReads = 0;
   let otherAvailabilityReads = 0;
+  let upcomingReads = 0;
   let release: () => void = () => undefined;
   const pending = new Promise<void>((resolve) => {
     release = resolve;
@@ -149,6 +178,10 @@ it("refreshes Owner schedule and history and all active availability after booki
       return HttpResponse.json({ date, durationMinutes, starts, revision: 1 });
     }),
     http.get("/api/owner/dashboard", () => HttpResponse.json(schedule())),
+    http.get("/api/owner/upcoming-meetings", () => {
+      upcomingReads++;
+      return HttpResponse.json(schedule());
+    }),
     http.get("/api/owner/calendar", () =>
       HttpResponse.json<Calendar>({ ...schedule(), month: "2026-12" }),
     ),
@@ -166,6 +199,7 @@ it("refreshes Owner schedule and history and all active availability after booki
     const first = useAvailability("booking-token", date, 30);
     const second = useAvailability("other-token", date, 60);
     const dashboard = useDashboard();
+    const upcoming = useUpcomingMeetings();
     const calendar = useCalendar("2026-12");
     const history = useInvitationHistory("invitation");
     const booking = useCreateMeeting("booking-token");
@@ -175,6 +209,7 @@ it("refreshes Owner schedule and history and all active availability after booki
         <p>booked-token:{first.data?.starts.length}</p>
         <p>other-token:{second.data?.starts.length}</p>
         <p>agenda:{dashboard.data?.meetings.length}</p>
+        <p>upcoming:{upcoming.data?.meetings.length}</p>
         <p>month:{calendar.data?.meetings.length}</p>
         <p>history:{history.data?.meetings.length}</p>
         <button
@@ -199,14 +234,30 @@ it("refreshes Owner schedule and history and all active availability after booki
 
   try {
     renderWithClient(createQueryClient({ retryDelay: 0 }), <BookingAndReaders />);
-    for (const text of ["public:1", "booked-token:1", "agenda:0", "month:0", "history:0"]) {
+    for (const text of [
+      "public:1",
+      "booked-token:1",
+      "agenda:0",
+      "upcoming:0",
+      "month:0",
+      "history:0",
+    ]) {
       expect(await screen.findByText(text)).toBeVisible();
     }
+    expect(upcomingReads).toBe(1);
     await waitFor(() => expect(otherAvailabilityReads).toBe(1));
     await userEvent.click(screen.getByRole("button", { name: "Book" }));
-    for (const text of ["agenda:1", "month:1", "history:1", "booked-token:0", "other-token:0"]) {
+    for (const text of [
+      "agenda:1",
+      "upcoming:1",
+      "month:1",
+      "history:1",
+      "booked-token:0",
+      "other-token:0",
+    ]) {
       expect(await screen.findByText(text)).toBeVisible();
     }
+    expect(upcomingReads).toBe(2);
     expect(otherAvailabilityReads).toBe(2);
     expect(metadataReads).toBe(1);
   } finally {
@@ -324,6 +375,86 @@ describe("GET retry policy", () => {
     renderWithClient(client, <MutationProbe />);
     await userEvent.setup().click(screen.getByRole("button", { name: "mutate" }));
     expect(await screen.findByText("mutation-error")).toBeDefined();
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(requests).toBe(1);
+  });
+});
+
+function UpcomingProbe() {
+  const query = useUpcomingMeetings();
+  if (query.isPending) return <p>upcoming-pending</p>;
+  if (query.isError) {
+    return (
+      <p>
+        upcoming-error:
+        {query.error instanceof ApiError ? query.error.status : query.error.name}
+      </p>
+    );
+  }
+  return <p>upcoming:{query.data.meetings.length}</p>;
+}
+
+describe("upcoming Meetings query policy", () => {
+  const upcoming = {
+    ownerTimeZone: "Europe/Moscow",
+    currentDate: "2026-12-22",
+    meetings: [],
+  };
+
+  it("uses the Owner root key, staleTime 0, and refetches on remount and focus", async () => {
+    let requests = 0;
+    server.use(
+      http.get("/api/owner/upcoming-meetings", () => {
+        requests++;
+        return HttpResponse.json(upcoming);
+      }),
+    );
+    const client = createQueryClient({ retryDelay: 0 });
+    const first = renderWithClient(client, <UpcomingProbe />);
+    expect(await screen.findByText("upcoming:0")).toBeVisible();
+    expect(queryKeys.upcomingMeetings).toEqual(["owner", "upcoming-meetings"]);
+    const query = client.getQueryCache().find({ queryKey: queryKeys.upcomingMeetings });
+    expect(query?.isStale()).toBe(true);
+    expect(client.getDefaultOptions().queries?.staleTime).toBe(0);
+    expect(requests).toBe(1);
+
+    first.unmount();
+    const second = renderWithClient(client, <UpcomingProbe />);
+    await waitFor(() => expect(requests).toBe(2));
+    act(() => focusManager.setFocused(false));
+    act(() => focusManager.setFocused(true));
+    await waitFor(() => expect(requests).toBe(3));
+    second.unmount();
+  });
+
+  it("retries a 5xx response once", async () => {
+    let requests = 0;
+    server.use(
+      http.get("/api/owner/upcoming-meetings", () => {
+        requests++;
+        if (requests === 1) {
+          return HttpResponse.json(errorEnvelope("internal_error", "Internal server error"), {
+            status: 500,
+          });
+        }
+        return HttpResponse.json(upcoming);
+      }),
+    );
+    renderWithClient(createQueryClient({ retryDelay: 0 }), <UpcomingProbe />);
+    expect(await screen.findByText("upcoming:0")).toBeVisible();
+    expect(requests).toBe(2);
+  });
+
+  it("does not retry a 4xx response", async () => {
+    let requests = 0;
+    server.use(
+      http.get("/api/owner/upcoming-meetings", () => {
+        requests++;
+        return HttpResponse.json(errorEnvelope("bad_request", "Bad request"), { status: 400 });
+      }),
+    );
+    renderWithClient(createQueryClient({ retryDelay: 0 }), <UpcomingProbe />);
+    expect(await screen.findByText("upcoming-error:400")).toBeVisible();
     await new Promise((resolve) => setTimeout(resolve, 30));
     expect(requests).toBe(1);
   });

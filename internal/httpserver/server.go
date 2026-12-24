@@ -76,6 +76,8 @@ func (s *server) serveAPI(w http.ResponseWriter, r *http.Request) {
 		s.serveHealth(w, r)
 	case r.URL.Path == "/api/owner/dashboard":
 		s.serveDashboard(w, r)
+	case r.URL.Path == "/api/owner/upcoming-meetings":
+		s.serveUpcomingMeetings(w, r)
 	case r.URL.Path == "/api/owner/calendar":
 		s.serveCalendar(w, r)
 	case r.URL.Path == "/api/owner/invitations":

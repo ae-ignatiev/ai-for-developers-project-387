@@ -61,13 +61,13 @@ func TestDefaultsAndOverrides(t *testing.T) {
 	}{
 		{"defaults", `{}`, func(t *testing.T, c Config) {
 			t.Helper()
-			if c.OwnerTimeZone != "Europe/Moscow" || c.BookingWindowDays != 14 || c.StartGridMinutes != 15 || c.LocationMaxCodePoints != 250 || len(c.WorkingHours["monday"]) != 1 || len(c.WorkingHours["sunday"]) != 0 || len(c.StopSlots) != 0 {
+			if c.OwnerTimeZone != "Europe/Moscow" || c.BookingWindowDays != 14 || c.UpcomingMeetingsLimit != 30 || c.StartGridMinutes != 15 || c.LocationMaxCodePoints != 250 || len(c.WorkingHours["monday"]) != 1 || len(c.WorkingHours["sunday"]) != 0 || len(c.StopSlots) != 0 {
 				t.Fatalf("unexpected defaults: %+v", c)
 			}
 		}},
-		{"scalars and stops", `{"ownerTimeZone":"America/New_York","bookingWindowDays":7,"startGridMinutes":30,"locationMaxCodePoints":42,"stopSlots":[{"date":"2026-12-18","start":"09:00","end":"10:00"}]}`, func(t *testing.T, c Config) {
+		{"scalars and stops", `{"ownerTimeZone":"America/New_York","bookingWindowDays":7,"upcomingMeetingsLimit":12,"startGridMinutes":30,"locationMaxCodePoints":42,"stopSlots":[{"date":"2026-12-18","start":"09:00","end":"10:00"}]}`, func(t *testing.T, c Config) {
 			t.Helper()
-			if c.OwnerTimeZone != "America/New_York" || c.BookingWindowDays != 7 || c.StartGridMinutes != 30 || c.LocationMaxCodePoints != 42 || len(c.StopSlots) != 1 || len(c.WorkingHours["friday"]) != 1 {
+			if c.OwnerTimeZone != "America/New_York" || c.BookingWindowDays != 7 || c.UpcomingMeetingsLimit != 12 || c.StartGridMinutes != 30 || c.LocationMaxCodePoints != 42 || len(c.StopSlots) != 1 || len(c.WorkingHours["friday"]) != 1 {
 				t.Fatalf("unexpected overrides: %+v", c)
 			}
 		}},
@@ -102,7 +102,7 @@ func TestInvalidConfig(t *testing.T) {
 		`{"stopSlots":[{"date":"2026-12-18","start":"09:00","start":"09:15","end":"10:00"}]}`,
 		`{"bookingWindowDays":null}`, `{"workingHours":{"monday":null}}`,
 		`{"stopSlots":[null]}`, `{"ownerTimeZone":4}`, `{"bookingWindowDays":1.5}`,
-		`{"bookingWindowDays":0}`, `{"locationMaxCodePoints":0}`, `{"startGridMinutes":7}`,
+		`{"bookingWindowDays":0}`, `{"upcomingMeetingsLimit":0}`, `{"upcomingMeetingsLimit":-1}`, `{"upcomingMeetingsLimit":1.5}`, `{"locationMaxCodePoints":0}`, `{"startGridMinutes":7}`,
 		`{"ownerTimeZone":"Local"}`, `{"ownerTimeZone":"No/Such_Zone"}`,
 		`{"mystery":1}`, `{"workingHours":{"MONDAY":[]}}`,
 		`{"bookingWindowDays":3,"bookingWindowDays":4}`,

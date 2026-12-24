@@ -13,6 +13,7 @@ export type PublicAvailability = components["schemas"]["PublicAvailability"];
 export type MeetingCreateInput = components["schemas"]["MeetingCreateInput"];
 export type MeetingConfirmation = components["schemas"]["MeetingConfirmation"];
 export type Dashboard = components["schemas"]["Dashboard"];
+export type UpcomingMeetings = components["schemas"]["UpcomingMeetings"];
 export type Calendar = components["schemas"]["Calendar"];
 export type OwnerMeeting = components["schemas"]["OwnerMeeting"];
 
@@ -113,6 +114,18 @@ export const api = {
 
   getDashboard(options?: RequestOptions): Promise<Dashboard> {
     return unwrap(client.GET("/api/owner/dashboard", options));
+  },
+
+  getUpcomingMeetings(
+    options: RequestOptions & { from?: string; to?: string } = {},
+  ): Promise<UpcomingMeetings> {
+    const { from, to, signal } = options;
+    return unwrap(
+      client.GET("/api/owner/upcoming-meetings", {
+        signal,
+        params: { query: { from, to } },
+      }),
+    );
   },
 
   getCalendar(month?: string, options?: RequestOptions): Promise<Calendar> {

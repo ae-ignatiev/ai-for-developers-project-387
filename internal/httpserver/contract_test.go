@@ -48,6 +48,11 @@ func TestDeclaredHTTPContract(t *testing.T) {
 	cases := map[string][]contractCase{
 		"health":       {{200, "", "/api/healthz", ""}},
 		"getDashboard": {{200, "", dashboardPath, ""}, {500, "internal_error", dashboardPath, ""}},
+		"getUpcomingMeetings": {
+			{200, "", upcomingPath, ""}, {400, "bad_request", upcomingPath + "?from=invalid", ""},
+			{422, "validation_failed", upcomingPath + "?from=2026-12-31&to=2026-12-25", ""},
+			{500, "internal_error", upcomingPath, ""},
+		},
 		"getCalendar": {
 			{200, "", calendarPath, ""}, {400, "bad_request", calendarPath + "?month=invalid", ""},
 			{500, "internal_error", calendarPath, ""},
