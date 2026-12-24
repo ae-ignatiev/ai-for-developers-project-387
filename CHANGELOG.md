@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.2](https://github.com/ae-ignatiev/ai-for-developers-project-387/compare/v0.5.1...v0.5.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* **ci:** allow one hour for OpenCode runs ([#27](https://github.com/ae-ignatiev/ai-for-developers-project-387/issues/27)) ([#28](https://github.com/ae-ignatiev/ai-for-developers-project-387/issues/28)) ([a13afd0](https://github.com/ae-ignatiev/ai-for-developers-project-387/commit/a13afd0f6962809d89c19541118f8c6163727443))
+
 ## [0.5.1](https://github.com/ae-ignatiev/ai-for-developers-project-387/compare/v0.5.0...v0.5.1) (2026-12-24)
 
 
