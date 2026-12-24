@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.3](https://github.com/ae-ignatiev/ai-for-developers-project-387/compare/v0.5.2...v0.5.3) (2026-12-24)
+
+
+### Bug Fixes
+
+* **ci:** review pull requests opened by GitHub Actions
+
 ## [0.5.2](https://github.com/ae-ignatiev/ai-for-developers-project-387/compare/v0.5.1...v0.5.2) (2026-12-24)
 
 
