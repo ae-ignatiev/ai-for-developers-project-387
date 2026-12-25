@@ -60,6 +60,19 @@
 В [`opencode.json`](opencode.json) доступ к внешним каталогам по умолчанию
 запрещён; исключение — `~/.agents/skills/*`.
 
+### Модель и публикация сессий OpenCode
+
+Для команд `/oc` и `/opencode`, авторевью PR, разбора новых задач и аудита
+репозитория в GitHub Actions используется одна модель: `opencode/deepseek-v4.1-flash-free`.
+Полные сессии OpenCode я не публикую. Ниже — два прогона одного авторевью.
+
+При настройке агентов в GitHub Actions я столкнулся с тем, что первоначальных
+таймаутов на выполнение промптов не хватало. Например,
+[авторевью PR #26 остановилось через 10 минут](https://github.com/ae-ignatiev/ai-for-developers-project-387/actions/runs/51560720380).
+Пришлось увеличить лимит на выполнение промпта до 30 минут.
+[Следующий прогон авторевью того же PR](https://github.com/ae-ignatiev/ai-for-developers-project-387/actions/runs/51592247048/attempts/1)
+завершился и опубликовал ревью.
+
 ### Проверки и авторевью pull request
 
 Агент заполняет [шаблон PR](.github/pull_request_template.md) для выбранной
