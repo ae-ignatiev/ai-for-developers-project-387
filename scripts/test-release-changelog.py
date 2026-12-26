@@ -27,7 +27,8 @@ class ReleaseChangelogTest(unittest.TestCase):
             formatted = changelog.read_bytes()
             self.assertEqual(formatted.decode().split(), generated.split())
             self.assertTrue(formatted.endswith(history.encode()))
-            subprocess.run(["rumdl", "check", "--config", "MD012.maximum = 2", changelog], check=True)
+            checker = Path(__file__).with_name("check-release-changelog.sh")
+            subprocess.run(["bash", checker, changelog], check=True)
             subprocess.run(command, check=True)
             self.assertEqual(changelog.read_bytes(), formatted)
 

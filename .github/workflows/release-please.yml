@@ -15,6 +15,8 @@ jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      RELEASE_BRANCH: release-please--branches--main
     steps:
       - name: Update the release PR or publish the merged release
         uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
@@ -26,10 +28,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
         run: |
-          head=$(gh pr list --repo "$GITHUB_REPOSITORY" --base main \
-            --head release-please--branches--main --state open \
-            --json headRefOid,isCrossRepository --jq '.[] | select(.isCrossRepository == false).headRefOid')
-          echo "head=$head" >> "$GITHUB_OUTPUT"
+          gh pr list --repo "$GITHUB_REPOSITORY" --base main \
+            --head "$RELEASE_BRANCH" --state open --json number,headRefOid,isCrossRepository \
+            --jq '.[] | select(.isCrossRepository == false) | "head=\(.headRefOid)\nnumber=\(.number)"' \
+            >> "$GITHUB_OUTPUT"
       - name: Check out the trusted formatter and base changelog
         if: steps.release-pr.outputs.head != ''
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -52,6 +54,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
           RELEASE_HEAD: ${{ steps.release-pr.outputs.head }}
+          RELEASE_PR: ${{ steps.release-pr.outputs.number }}
         run: |
           endpoint="repos/$GITHUB_REPOSITORY/contents/CHANGELOG.md"
           generated="$RUNNER_TEMP/CHANGELOG.md"
@@ -59,9 +62,9 @@ jobs:
           jq -r .content "$RUNNER_TEMP/changelog.json" | base64 --decode > "$generated"
           sha=$(jq -r .sha "$RUNNER_TEMP/changelog.json")
           python3 scripts/format-release-changelog.py CHANGELOG.md "$generated"
-          rumdl check --config 'MD012.maximum = 2' "$generated"
+          bash scripts/check-release-changelog.sh "$generated"
           if [[ $(git hash-object "$generated") != "$sha" ]]; then
             base64 -w0 "$generated" | gh api --method PUT "$endpoint" \
-              -f branch=release-please--branches--main -f sha="$sha" \
-              -f message='chore: wrap generated changelog entries' -F content=@- --silent
+              -f branch="$RELEASE_BRANCH" -f sha="$sha" \
+              -f message="chore: wrap generated changelog entries (#$RELEASE_PR)" -F content=@- --silent
           fi
