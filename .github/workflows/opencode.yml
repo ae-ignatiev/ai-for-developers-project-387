@@ -112,6 +112,7 @@ jobs:
         if: steps.budget.outcome == 'skipped' || steps.budget.outputs.admitted == 'true'
         env:
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
           # Комментарии идут через GITHUB_TOKEN: события от него не запускают
           # воркфлоу, и ответ агента с /oc не вызывает агента снова.
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
