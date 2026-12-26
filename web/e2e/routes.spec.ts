@@ -8,6 +8,7 @@ test("Owner navigation, history, and public deep links use the embedded SPA", as
   await page.goto("/owner");
   await expect(page.getByRole("heading", { name: "Главная" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Кабинет владельца" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Регистратура" })).toHaveAttribute("href", "/");
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
   await activate(page, page.getByRole("link", { name: "Календарь" }));
@@ -29,11 +30,18 @@ test("Owner navigation, history, and public deep links use the embedded SPA", as
   await checkPage(page);
   await page.goto("/i/exampleToken");
   await expect(page.getByRole("heading", { name: "Запись на встречу" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Регистратура" })).toHaveAttribute("href", "/");
   await page.goto("/missing/page");
   await expect(page.getByRole("heading", { name: "Страница не найдена" })).toBeVisible();
+  const topLevelHomeLink = page.getByRole("link", { name: "На главную" });
+  await expect(topLevelHomeLink).toHaveAttribute("href", "/");
   await checkPage(page);
+  await activate(page, topLevelHomeLink);
+  expect(new URL(page.url()).pathname).toBe("/");
+  await expect(page.getByRole("heading", { name: "Регистратура", level: 1 })).toBeVisible();
   await page.goto("/owner/missing/page");
   await expect(page.getByRole("heading", { name: "Страница не найдена" })).toBeFocused();
+  await expect(page.getByRole("link", { name: "На главную" })).toHaveAttribute("href", "/");
   await checkPage(page);
 
   await page.goto("/owner/calendar?month=invalid");
@@ -62,15 +70,18 @@ test("the public Invitation load failure is announced and allows keyboard recove
   await page.goto(publicPath);
   try {
     await expect(page.getByRole("status")).toHaveText("Загружаем приглашение…");
+    await expect(page.getByRole("link", { name: "Регистратура" })).toHaveAttribute("href", "/");
     await checkPage(page);
   } finally {
     release();
   }
   await expect(page.getByRole("alert")).toHaveText(/Не удалось загрузить приглашение/);
+  await expect(page.getByRole("link", { name: "Регистратура" })).toHaveAttribute("href", "/");
   await checkPage(page);
   await page.unroute(resource);
   await activate(page, page.getByRole("button", { name: "Повторить" }));
   await expect(page.getByRole("button", { name: "Выбрать время" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Регистратура" })).toHaveAttribute("href", "/");
   await expect(page.getByRole("heading", { name: "Запись на встречу" })).toBeFocused();
   await checkPage(page);
 });

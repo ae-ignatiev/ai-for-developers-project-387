@@ -58,6 +58,7 @@ test("Owner creates an Invitation, copies its link, and Wisher opens public deta
 
   await page.goto(copied);
   await expect(page.getByRole("heading", { name: "Запись на встречу" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Регистратура" })).toHaveAttribute("href", "/");
   await expect(page.getByText(description)).toBeVisible();
   await expect(page.getByText("30 мин")).toBeVisible();
   await expect(page.getByText("60 мин")).toBeVisible();
@@ -71,6 +72,7 @@ test("Owner creates an Invitation, copies its link, and Wisher opens public deta
   await page.goto(`/i/${"x".repeat(43)}`);
   await expect(page.getByRole("heading", { name: "Запись на встречу" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Приглашение не найдено" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Регистратура" })).toHaveAttribute("href", "/");
   await checkPage(page);
 });
 
@@ -288,6 +290,7 @@ test("Owner keeps booked history across edit and revoke while open Wisher forms 
   await expect(page.getByText(newPhone, { exact: true })).toBeVisible();
   expect((await submitMeeting(410)).error.code).toBe("invitation_revoked");
   await expect(wisher.getByRole("heading", { name: "Приглашение отозвано" })).toBeFocused();
+  await expect(wisher.getByRole("link", { name: "Регистратура" })).toHaveAttribute("href", "/");
   await expect(wisher.getByText(newPhone, { exact: true })).toHaveCount(0);
   await expect(wisher.getByText(ownerPhone, { exact: true })).toHaveCount(0);
   await expect(wisher.getByRole("textbox")).toHaveCount(0);

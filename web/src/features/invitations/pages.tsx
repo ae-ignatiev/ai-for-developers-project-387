@@ -436,7 +436,12 @@ function PublicInvitationFlow({ token }: { token: string }) {
       className={`mx-auto space-y-6 p-6 sm:p-10 ${offer && !confirmation ? "max-w-5xl" : "max-w-2xl"}`}
     >
       <div className="space-y-2">
-        <p className="text-sm font-medium text-muted-foreground">Регистратура</p>
+        <Link
+          className="inline-block text-sm font-medium text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          to="/"
+        >
+          Регистратура
+        </Link>
         <h1 tabIndex={-1} className="text-3xl font-semibold">
           Запись на встречу
         </h1>
