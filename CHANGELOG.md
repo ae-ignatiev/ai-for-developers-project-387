@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.8.0](https://github.com/ae-ignatiev/ai-for-developers-project-387/compare/v0.7.0...v0.8.0) (2026-12-26)
+
+
+### Features
+
+* link service name and Not Found shortcuts to home
+  ([#46](https://github.com/ae-ignatiev/ai-for-developers-project-387/issues/46))
+  ([#47](https://github.com/ae-ignatiev/ai-for-developers-project-387/issues/47))
+  ([e1e555e](https://github.com/ae-ignatiev/ai-for-developers-project-387/commit/e1e555e5fecba48500a1a8332b0760517410e46b))
+
 ## [0.7.0](https://github.com/ae-ignatiev/ai-for-developers-project-387/compare/v0.6.1...v0.7.0) (2026-12-26)
 
 
