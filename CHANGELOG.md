@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.6.1](https://github.com/ae-ignatiev/ai-for-developers-project-387/compare/v0.6.0...v0.6.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **ci:** exempt Release Please PRs from browser evidence
+  ([#41](https://github.com/ae-ignatiev/ai-for-developers-project-387/issues/41))
+  ([#42](https://github.com/ae-ignatiev/ai-for-developers-project-387/issues/42))
+  ([16af350](https://github.com/ae-ignatiev/ai-for-developers-project-387/commit/16af35002af3b3d5e5d19c8fa08ba9f015684d0c))
+* **ci:** pass Render credentials to the main OpenCode step
+  ([#39](https://github.com/ae-ignatiev/ai-for-developers-project-387/issues/39))
+  ([#44](https://github.com/ae-ignatiev/ai-for-developers-project-387/issues/44))
+  ([ba3b34e](https://github.com/ae-ignatiev/ai-for-developers-project-387/commit/ba3b34e8214632edcb6e3553b127dcc2395d418c))
+* **ci:** wrap generated release changelog entries
+  ([#41](https://github.com/ae-ignatiev/ai-for-developers-project-387/issues/41))
+  ([#45](https://github.com/ae-ignatiev/ai-for-developers-project-387/issues/45))
+  ([a269a27](https://github.com/ae-ignatiev/ai-for-developers-project-387/commit/a269a270c47bc4c92987f1b815ec4b9439c2e400))
+
 ## [0.6.0](https://github.com/ae-ignatiev/ai-for-developers-project-387/compare/v0.5.4...v0.6.0) (2026-12-24)
 
 
