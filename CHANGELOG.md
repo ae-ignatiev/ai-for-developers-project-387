@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.7.0](https://github.com/ae-ignatiev/ai-for-developers-project-387/compare/v0.6.1...v0.7.0) (2026-12-26)
+
+
+### Features
+
+* **ci:** ручная проверка base и head PR
+  ([#48](https://github.com/ae-ignatiev/ai-for-developers-project-387/issues/48))
+  ([#49](https://github.com/ae-ignatiev/ai-for-developers-project-387/issues/49))
+  ([f02cb75](https://github.com/ae-ignatiev/ai-for-developers-project-387/commit/f02cb751c5a9ed63c598e30e652abcea182f2e78))
+
 ## [0.6.1](https://github.com/ae-ignatiev/ai-for-developers-project-387/compare/v0.6.0...v0.6.1) (2026-12-26)
 
 
