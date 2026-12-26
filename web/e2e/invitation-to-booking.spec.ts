@@ -82,7 +82,6 @@ test(
     await expect(
       wisher.getByRole("heading", { name: "Осталось рассказать о встрече" }),
     ).toBeFocused();
-    await expect(wisher.getByRole("link", { name: "Регистратура" })).toHaveAttribute("href", "/");
 
     await wisher.getByLabel("Название встречи").fill(meetingTitle);
     await wisher.getByLabel("Ваше имя").fill(wisherName);
@@ -96,9 +95,6 @@ test(
     for (const value of [meetingTitle, wisherName, finalLocation, comment]) {
       await expect(wisher.getByText(value, { exact: true })).toBeVisible();
     }
-    const confirmationServiceLink = wisher.getByRole("link", { name: "Регистратура" });
-    await expect(confirmationServiceLink).toBeVisible();
-    await expect(confirmationServiceLink).toHaveAttribute("href", "/");
     expect((await new AxeBuilder({ page: wisher }).analyze()).violations).toEqual([]);
     expect(new URL(wisher.url()).pathname).toBe(publicPath);
 

@@ -155,6 +155,21 @@ test(
   },
 );
 
+test("the confirmation screen links the service name to the home page", async ({
+  page,
+  request,
+}) => {
+  const invitation = await createInvitation(request);
+  await page.goto(invitation.publicPath);
+  await openOfflineDetails(page, request, invitation, "10:00");
+  await page.getByRole("button", { name: "Записаться" }).click();
+  await expect(page.getByRole("heading", { name: "Встреча назначена" })).toBeVisible();
+  const serviceLink = page.getByRole("link", { name: "Регистратура" });
+  await expect(serviceLink).toBeVisible();
+  await expect(serviceLink).toHaveAttribute("href", "/");
+  await checkPage(page);
+});
+
 test(
   "a second Wisher books the selected start through the real API and the draft survives",
   { tag: "@slot-conflict" },
