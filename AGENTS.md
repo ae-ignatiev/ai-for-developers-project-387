@@ -16,6 +16,20 @@
   path and rule, and a reason. Security exceptions also need an enforced
   expiry date.
 
+## Browser evidence for PRs and issues
+
+When creating or editing a PR or issue whose scope leaves browser behavior
+unchanged, include exactly one line in its description starting with
+`Не применимо:` followed by a concrete reason on the same line. For example:
+
+```text
+Не применимо: изменены только инструкции для авторов PR.
+```
+
+In the PR template, fill the existing `Не применимо:` line and leave `Issue:`,
+`Основной:`, and `Соседний:` empty. If browser behavior changes, use the
+template's scenario fields instead.
+
 ## Commit messages
 
 - Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
