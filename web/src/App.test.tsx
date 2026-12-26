@@ -54,6 +54,27 @@ describe("Owner and Invitation routes", () => {
       "/owner",
     );
   });
+  it("links the service name and Not Found shortcuts to the home page", async () => {
+    const user = userEvent.setup();
+    const owner = open("/owner/invitations/new");
+    const ownerLink = screen.getByRole("link", { name: "Регистратура" });
+    expect(ownerLink.getAttribute("href")).toBe("/");
+    await user.click(ownerLink);
+    expect(screen.getByRole("heading", { name: "Регистратура" })).toBeDefined();
+    owner.unmount();
+
+    const unknown = open("/missing");
+    const homeLink = screen.getByRole("link", { name: "На главную" });
+    expect(homeLink.getAttribute("href")).toBe("/");
+    await user.click(homeLink);
+    expect(screen.getByRole("heading", { name: "Регистратура" })).toBeDefined();
+    unknown.unmount();
+
+    const ownerUnknown = open("/owner/missing");
+    expect(screen.getByRole("link", { name: "На главную" }).getAttribute("href")).toBe("/");
+    ownerUnknown.unmount();
+  });
+
   it("opens Owner dashboard and navigates to nested Calendar", async () => {
     const user = userEvent.setup();
     open("/owner");

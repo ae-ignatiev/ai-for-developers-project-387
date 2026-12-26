@@ -354,6 +354,8 @@ describe("Public Invitation landing", () => {
     renderAt("/i/secret-token");
     expect(await screen.findByText("Публичное описание")).toBeDefined();
     expect(screen.getByRole("heading", { name: "Запись на встречу" })).toBeDefined();
+    const homeLink = screen.getByRole("link", { name: "Регистратура" });
+    expect(homeLink.getAttribute("href")).toBe("/");
     expect(screen.getByText("30 мин")).toBeDefined();
     expect(screen.getByText("60 мин")).toBeDefined();
     expect(screen.getByText("Офлайн")).toBeDefined();
@@ -380,12 +382,35 @@ describe("Public Invitation landing", () => {
     );
     const missing = renderAt("/i/missing-token");
     expect(await screen.findByText("Приглашение не найдено")).toBeDefined();
+    expect(screen.getByRole("link", { name: "Регистратура" }).getAttribute("href")).toBe("/");
     expect(screen.queryByText("Публичное описание")).toBeNull();
     missing.unmount();
 
     renderAt("/i/revoked-token");
     expect(await screen.findByText("Приглашение отозвано")).toBeDefined();
+    expect(screen.getByRole("link", { name: "Регистратура" }).getAttribute("href")).toBe("/");
     expect(screen.queryByText("Публичное описание")).toBeNull();
+  });
+
+  it("keeps the service name link visible while the Invitation is loading or fails", async () => {
+    let release!: () => void;
+    const loading = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    server.use(
+      http.get("/api/public/invitations/slow-token", async () => {
+        await loading;
+        return HttpResponse.json(errorEnvelope("validation_failed", "Invalid request"), {
+          status: 400,
+        });
+      }),
+    );
+    renderAt("/i/slow-token");
+    expect(screen.getByRole("status").textContent).toBe("Загружаем приглашение…");
+    expect(screen.getByRole("link", { name: "Регистратура" }).getAttribute("href")).toBe("/");
+    release();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Не удалось загрузить приглашение.");
+    expect(screen.getByRole("link", { name: "Регистратура" }).getAttribute("href")).toBe("/");
   });
 });
 

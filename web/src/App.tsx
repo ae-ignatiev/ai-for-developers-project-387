@@ -24,7 +24,7 @@ function OwnerLayout() {
       <header className="border-b p-6 md:border-r md:border-b-0">
         <Link
           className="font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          to="/owner"
+          to="/"
         >
           Регистратура
         </Link>
@@ -69,7 +69,7 @@ function NotFound({ insideOwner = false }: { insideOwner?: boolean }) {
       <Page title="Страница не найдена" />
       <Link
         className="mt-6 inline-block underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        to="/owner"
+        to="/"
       >
         На главную
       </Link>
