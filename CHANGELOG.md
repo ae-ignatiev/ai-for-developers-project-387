@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.1](https://github.com/ae-ignatiev/ai-for-developers-project-387/compare/v0.8.0...v0.8.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* correct audit probe label output ([#57](https://github.com/ae-ignatiev/ai-for-developers-project-387/issues/57)) ([1faaa8c](https://github.com/ae-ignatiev/ai-for-developers-project-387/commit/1faaa8cb3110235ee8e21f8d257a7653faa531aa))
+
 ## [0.8.0](https://github.com/ae-ignatiev/ai-for-developers-project-387/compare/v0.7.0...v0.8.0) (2026-12-26)
 
 
