@@ -151,7 +151,8 @@ def main(mode, directory):
     finally:
         lines = ["# Проверка работающей версии", "", f"HEAD: `{sha}`"]
         if version:
-            lines.extend([f"Приложение ({version}): `{app_sha}`", f"Тесты (head): `{sha}`"])
+            lines.extend([f"База PR: `{pr['base']['sha']}`",
+                          f"Приложение ({version}): `{app_sha}`", f"Тесты (head): `{sha}`"])
         lines.extend([f"Issue: {issue}", "", summary, ""])
         for row in rows:
             lines.append("{role}: `{tag}` → {expected} → **{status}** → {trace}".format(**row))
