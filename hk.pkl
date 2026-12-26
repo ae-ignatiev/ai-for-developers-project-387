@@ -13,9 +13,8 @@ local fast = new Mapping<String, Step> {
     }
     ["release-changelog"] {
         glob = List("CHANGELOG.md")
-        // Release Please emits two consecutive blank lines between sections.
         check = new Command {
-            argv = List("rumdl", "check", "--no-cache", "--deny-config-warnings", "--config", "MD012.maximum = 2", "{{files}}")
+            argv = List("bash", "scripts/check-release-changelog.sh", "{{files}}")
         }
     }
     ["workflows"] {
@@ -57,6 +56,9 @@ local fast = new Mapping<String, Step> {
 }
 
 local all = (fast) {
+    ["release-changelog-test"] {
+        check = "python3 scripts/test-release-changelog.py"
+    }
     // Scan tracked working-tree files as well as history: uncommitted changes count.
     ["secrets-files"] {
         check = new Command {
