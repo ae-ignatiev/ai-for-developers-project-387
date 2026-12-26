@@ -3,28 +3,75 @@ name: Browser evidence
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number
+        required: true
+        type: string
+      version:
+        description: Application revision (tests always come from PR head)
+        required: true
+        type: choice
+        default: head
+        options: [head, base]
 
 permissions:
   contents: read
 
 concurrency:
   # A reviewer recording a link must not cancel an in-flight browser run.
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}-${{ github.event.action == 'edited' && github.run_id || 'head' }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}-${{ github.event_name == 'workflow_dispatch' && 'manual' || github.event.action == 'edited' && github.run_id || 'head' }}
   cancel-in-progress: true
 
 jobs:
   verify:
+    permissions:
+      contents: read
+      pull-requests: read
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - name: Resolve manual PR revisions and scenario selection
+        if: github.event_name == 'workflow_dispatch'
+        id: manual
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.pr }}
+        run: |
+          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]
+          event="$RUNNER_TEMP/browser-pr.json"
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '{pull_request: .}' > "$event"
+          echo "head=$(jq -er .pull_request.head.sha "$event")" >> "$GITHUB_OUTPUT"
+          echo "base=$(jq -er .pull_request.base.sha "$event")" >> "$GITHUB_OUTPUT"
+          echo "BROWSER_PR_EVENT=$event" >> "$GITHUB_ENV"
       - name: Check out the author's version
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.head.sha || steps.manual.outputs.head }}
+          persist-credentials: false
+      - name: Use the dispatched version of the evidence reporter
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: .evidence-tools
+          sparse-checkout: scripts/browser-evidence.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Check out the base application
+        if: inputs.version == 'base'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.manual.outputs.base }}
+          path: .evidence-app
           persist-credentials: false
       - name: Verify HEAD and read the selected scenarios
         id: selection
-        run: python3 scripts/browser-evidence.py prepare "$RUNNER_TEMP/browser-evidence"
+        env:
+          REPORTER: ${{ github.event_name == 'workflow_dispatch' && '.evidence-tools/scripts/browser-evidence.py' || 'scripts/browser-evidence.py' }}
+          APP_VERSION: ${{ inputs.version }}
+        run: python3 "$REPORTER" prepare "$RUNNER_TEMP/browser-evidence"
       - name: Read mise version
         if: steps.selection.outputs.applicable == 'true'
         id: toolchain
@@ -39,13 +86,29 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npx playwright install --with-deps chromium
+      - name: Build the base application for the head tests
+        if: inputs.version == 'base' && steps.selection.outputs.applicable == 'true'
+        working-directory: .evidence-app
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+          mkdir -p ../build
+          go build -trimpath -o ../build/registratura ./cmd/registratura
+          # The test fixture launches ./build/registratura. Do not rebuild it from head.
+          cat > ../playwright.evidence.config.ts <<'EOF'
+          import config from "./playwright.config";
+          export default { ...config, globalSetup: undefined };
+          EOF
       - name: Run the selected scenarios against the embedded application
         if: steps.selection.outputs.applicable == 'true'
-        run: python3 scripts/browser-evidence.py run "$RUNNER_TEMP/browser-evidence"
+        env:
+          REPORTER: ${{ github.event_name == 'workflow_dispatch' && '.evidence-tools/scripts/browser-evidence.py' || 'scripts/browser-evidence.py' }}
+          APP_VERSION: ${{ inputs.version }}
+        run: python3 "$REPORTER" run "$RUNNER_TEMP/browser-evidence"
       - name: Publish result and traces
         if: ${{ !cancelled() && steps.selection.outputs.publish != 'false' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: browser-evidence-${{ github.event.pull_request.head.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: browser-evidence-${{ github.event.pull_request.head.sha || format('{0}-{1}', inputs.version, steps.manual.outputs.head) }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/browser-evidence
           if-no-files-found: error
