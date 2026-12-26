@@ -457,6 +457,10 @@ internal_error`. Неподдерживаемые методы возвраща�
 для OpenCode. Ключ подставляется из переменной `RENDER_API_KEY` в окружении
 процесса OpenCode. Он нужен только для MCP и не требуется для запуска приложения.
 
+Для команд `/oc` и `/opencode` в GitHub Actions сохраните ключ как секрет
+репозитория `RENDER_API_KEY`. Только шаг `Run OpenCode` основного workflow
+[`opencode.yml`](.github/workflows/opencode.yml) получает этот секрет.
+
 1. Создайте [API-ключ в настройках аккаунта Render](https://dashboard.render.com/u/settings?add-api-key)
    с доступом к нужному рабочему пространству.
 

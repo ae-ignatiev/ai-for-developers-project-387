@@ -7,6 +7,12 @@ interface are completed, make a commit, and the tests will run automatically.
 The hexlet-check.yml file is responsible for running these tests - do not delete
 this file, edit it, or rename the repository.
 
+## OpenCode and Render MCP
+
+Set the repository Actions secret `RENDER_API_KEY` to enable Render MCP for
+`/oc` and `/opencode`. Only the `Run OpenCode` step in
+[`opencode.yml`](opencode.yml) receives the key.
+
 ## Releases
 
 Set the repository Actions secret `RELEASE_PLEASE_TOKEN` before merging the
