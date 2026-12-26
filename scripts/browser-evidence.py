@@ -37,6 +37,8 @@ def verify(rows, directory):
                    "--grep", pattern, "--reporter=json", "--forbid-only",
                    "--trace=on", f"--output={tmp}/results"]
         env = {**os.environ, "PLAYWRIGHT_JSON_OUTPUT_FILE": str(report)}
+        if os.environ.get("APP_VERSION") == "base":
+            command.extend(["--config", "playwright.evidence.config.ts"])
         for listing in (True, False):
             run = subprocess.run(command + (["--list"] if listing else []), env=env)
             data = json.loads(report.read_text())
@@ -75,6 +77,11 @@ def verify(rows, directory):
                             and result["status"] == "passed" and row["trace"] != "—"
                             and "app-ready" in annotations):
                         row["status"] = "пройден"
+                    if result.get("errors"):
+                        error_file = directory / (row["tag"][1:] + "-error.txt")
+                        error_file.write_text("\n".join(
+                            error.get("message") or str(error) for error in result["errors"]))
+                        row["status"] += f" ([ошибка]({error_file.name}))"
             run.check_returncode()
             if any(row["status"] != "пройден" for row in rows):
                 raise ValueError("Требуются два успешных результата с trace")
@@ -82,14 +89,22 @@ def verify(rows, directory):
 
 def main(mode, directory):
     directory.mkdir(parents=True, exist_ok=True)
-    event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+    event_path = os.environ.get("BROWSER_PR_EVENT") or os.environ["GITHUB_EVENT_PATH"]
+    event = json.loads(Path(event_path).read_text())
     pr = event["pull_request"]
     sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    version = os.environ.get("APP_VERSION")
+    app_sha = sha
     issue = ""
     rows = []
     summary = "Проверка не завершена: см. журнал подготовки и запуска."
     release_pr = pr.get("head", {}).get("ref", "").startswith("release-please--")
     try:
+        if version == "base":
+            app_sha = subprocess.check_output(
+                ["git", "-C", ".evidence-app", "rev-parse", "HEAD"], text=True).strip()
+            if app_sha != pr["base"]["sha"]:
+                raise ValueError("Фактический SHA приложения не совпадает с base SHA PR")
         if release_pr:
             summary = "Не применимо: релизный PR Release Please, сценарии не требуются."
         else:
@@ -134,8 +149,11 @@ def main(mode, directory):
         summary = f"Ошибка проверки: {error}. Подробности в журнале задания."
         raise
     finally:
-        lines = ["# Проверка работающей версии", "", f"HEAD: `{sha}`", f"Issue: {issue}", "",
-                 summary, ""]
+        lines = ["# Проверка работающей версии", "", f"HEAD: `{sha}`"]
+        if version:
+            lines.extend([f"База PR: `{pr['base']['sha']}`",
+                          f"Приложение ({version}): `{app_sha}`", f"Тесты (head): `{sha}`"])
+        lines.extend([f"Issue: {issue}", "", summary, ""])
         for row in rows:
             lines.append("{role}: `{tag}` → {expected} → **{status}** → {trace}".format(**row))
             lines.append("")
