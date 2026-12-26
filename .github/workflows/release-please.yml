@@ -21,3 +21,47 @@ jobs:
         with:
           token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
           target-branch: main
+      - name: Find the open release PR (including on retries)
+        id: release-pr
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+        run: |
+          head=$(gh pr list --repo "$GITHUB_REPOSITORY" --base main \
+            --head release-please--branches--main --state open \
+            --json headRefOid,isCrossRepository --jq '.[] | select(.isCrossRepository == false).headRefOid')
+          echo "head=$head" >> "$GITHUB_OUTPUT"
+      - name: Check out the trusted formatter and base changelog
+        if: steps.release-pr.outputs.head != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read mise version
+        if: steps.release-pr.outputs.head != ''
+        id: toolchain
+        run: sed -n 's/^min_version = "\(.*\)"/version=\1/p' mise.toml >> "$GITHUB_OUTPUT"
+      - name: Install pinned changelog formatter
+        if: steps.release-pr.outputs.head != ''
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: ${{ steps.toolchain.outputs.version }}
+          install_args: rumdl
+          cache: false
+      - name: Wrap new entries on the release branch
+        if: steps.release-pr.outputs.head != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          RELEASE_HEAD: ${{ steps.release-pr.outputs.head }}
+        run: |
+          endpoint="repos/$GITHUB_REPOSITORY/contents/CHANGELOG.md"
+          generated="$RUNNER_TEMP/CHANGELOG.md"
+          gh api "$endpoint?ref=$RELEASE_HEAD" > "$RUNNER_TEMP/changelog.json"
+          jq -r .content "$RUNNER_TEMP/changelog.json" | base64 --decode > "$generated"
+          sha=$(jq -r .sha "$RUNNER_TEMP/changelog.json")
+          python3 scripts/format-release-changelog.py CHANGELOG.md "$generated"
+          rumdl check --config 'MD012.maximum = 2' "$generated"
+          if [[ $(git hash-object "$generated") != "$sha" ]]; then
+            base64 -w0 "$generated" | gh api --method PUT "$endpoint" \
+              -f branch=release-please--branches--main -f sha="$sha" \
+              -f message='chore: wrap generated changelog entries' -F content=@- --silent
+          fi
