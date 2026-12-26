@@ -20,6 +20,9 @@ Keep mise on your shell's `PATH` when using these commands.
 ## Scope
 
 - **rumdl:** tracked Markdown, including this project's Russian specification.
+  `CHANGELOG.md` is checked separately with `MD012.maximum = 2` for Release
+  Please's two blank lines; `MD013` remains enabled at 80 characters with no
+  exception.
 - **jactionlint:** tracked GitHub Actions workflows; warnings fail the check.
   ShellCheck checks their embedded shell scripts through jactionlint.
   Its built-in generated-file handling skips policy rules for the Hexlet-owned
@@ -124,6 +127,12 @@ Do not lower check severity or discard findings to make a change pass.
 
 The Hexlet workflow remains unchanged. Its mutable action references are an
 upstream-owned limitation, not an endorsement for new workflows.
+
+Release Please pull requests (branch prefix `release-please--`) are treated as
+not applicable by Browser evidence preparation, so they need no scenario
+fields, and their generated PR body is exempt from template field checks in
+`REVIEW.md`. The approved decision is recorded in issue #41. Quality gates,
+including strict `CHANGELOG.md` linting, still run on those pull requests.
 
 After pushing, verify the **Quality gates** job runs on the pull request.
 Configure it as a required status check in GitHub branch protection if merges

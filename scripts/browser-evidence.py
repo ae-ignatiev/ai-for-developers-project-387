@@ -88,38 +88,47 @@ def main(mode, directory):
     issue = ""
     rows = []
     summary = "Проверка не завершена: см. журнал подготовки и запуска."
+    release_pr = pr.get("head", {}).get("ref", "").startswith("release-please--")
     try:
-        fields = selection(pr.get("body"))
-        issue = fields["Issue"]
-        reason = fields["Не применимо"]
-        for role in ("Основной", "Соседний"):
-            value = fields[role]
-            tag, _, expected = value.partition("|")
-            rows.append(dict(role=role, tag=tag.strip(), expected=expected.strip(),
-                             status="не выполнен", trace="—"))
-        if sha != pr["head"]["sha"]:
-            raise ValueError("Фактический HEAD не совпадает с head SHA события PR")
-        if reason and not any([issue, fields["Основной"], fields["Соседний"]]):
-            summary = "Не применимо: " + reason
+        if release_pr:
+            summary = "Не применимо: релизный PR Release Please, сценарии не требуются."
         else:
-            if reason or not re.fullmatch(r"https://github\.com/[\w.-]+/[\w.-]+/issues/[1-9]\d*", issue):
-                raise ValueError("Укажите Issue для сценариев либо только причину «Не применимо»")
-            if any(not re.fullmatch(r"@[A-Za-z0-9][A-Za-z0-9_-]*", row["tag"])
-                   or not row["expected"] for row in rows) or rows[0]["tag"] == rows[1]["tag"]:
-                raise ValueError("Укажите две разные метки и ожидаемые результаты")
-            if mode == "run":
-                verify(rows, directory)
-                summary = "Оба сценария пройдены."
+            fields = selection(pr.get("body"))
+            issue = fields["Issue"]
+            reason = fields["Не применимо"]
+            for role in ("Основной", "Соседний"):
+                value = fields[role]
+                tag, _, expected = value.partition("|")
+                rows.append(dict(role=role, tag=tag.strip(), expected=expected.strip(),
+                                 status="не выполнен", trace="—"))
+            if sha != pr["head"]["sha"]:
+                raise ValueError("Фактический HEAD не совпадает с head SHA события PR")
+            if reason and not any([issue, fields["Основной"], fields["Соседний"]]):
+                summary = "Не применимо: " + reason
+            else:
+                if reason or not re.fullmatch(r"https://github\.com/[\w.-]+/[\w.-]+/issues/[1-9]\d*", issue):
+                    raise ValueError("Укажите Issue для сценариев либо только причину «Не применимо»")
+                if any(not re.fullmatch(r"@[A-Za-z0-9][A-Za-z0-9_-]*", row["tag"])
+                       or not row["expected"] for row in rows) or rows[0]["tag"] == rows[1]["tag"]:
+                    raise ValueError("Укажите две разные метки и ожидаемые результаты")
+                if mode == "run":
+                    verify(rows, directory)
+                    summary = "Оба сценария пройдены."
         if mode == "prepare" and "GITHUB_OUTPUT" in os.environ:
-            changed = event.get("changes", {})
-            relevant = event.get("action") != "edited" or "base" in changed
-            if not relevant and "body" in changed:
-                try:
-                    relevant = selection(changed["body"]["from"]) != fields
-                except ValueError:
-                    relevant = True  # Correcting a previously malformed selection.
+            if release_pr:
+                relevant = False
+                applicable = False
+            else:
+                changed = event.get("changes", {})
+                relevant = event.get("action") != "edited" or "base" in changed
+                if not relevant and "body" in changed:
+                    try:
+                        relevant = selection(changed["body"]["from"]) != fields
+                    except ValueError:
+                        relevant = True  # Correcting a previously malformed selection.
+                applicable = relevant and not reason
             with open(os.environ["GITHUB_OUTPUT"], "a") as out:
-                print("applicable=" + str(relevant and not reason).lower(), file=out)
+                print("applicable=" + str(applicable).lower(), file=out)
                 print("publish=" + str(relevant).lower(), file=out)
     except Exception as error:
         summary = f"Ошибка проверки: {error}. Подробности в журнале задания."

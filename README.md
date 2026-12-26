@@ -31,7 +31,8 @@
   откройте `result.md` и оба trace в артефакте Actions, сверьте сценарии с
   Issue, а полный SHA — с текущим head PR. Запишите SHA и ссылку на артефакт
   в поле проверок PR. Для PR без изменения поведения подтвердите причину
-  «Не применимо».
+  «Не применимо». Релизные PR Release Please (ветка `release-please--*`) эту
+  проверку не проходят: поля Browser evidence для них не требуются.
 - [`release-please.yml`](.github/workflows/release-please.yml) — обновляет
   релизный pull request или публикует релиз после его слияния в `main`.
 - [`opencode.yml`](.github/workflows/opencode.yml) — запускает агента по команде
